@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Smart Café</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="logo" href="index.html">☕ CAFÉ</a>
+  <ul class="nav-links">
+    <li><span style="color:#5c3a1e;font-weight:700;font-size:0.85rem;">Admin Panel</span></li>
+    <li><a href="#" id="logout-btn" class="btn-nav outline">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="user-info">
+      <div class="avatar">A</div>
+      <div class="name">Admin</div>
+      <div class="role">Manager</div>
+    </div>
+    <nav>
+      <a href="#" class="active" onclick="showSection('analytics')"><span class="icon">📊</span> Analytics</a>
+      <a href="#" onclick="showSection('campaigns')"><span class="icon">🎟️</span> Campaigns</a>
+      <a href="#" onclick="showSection('inventory')"><span class="icon">⚠️</span> Inventory</a>
+      <a href="#" onclick="showSection('menu')"><span class="icon">🍽️</span> Menu</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ── ANALYTICS (UC-10) ── -->
+    <div id="section-analytics">
+      <h2 class="section-title">Sales & Rewards Analytics</h2>
+      <div class="stat-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="s-revenue">—</div><div class="stat-label">Total Revenue (Rs.)</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-orders">—</div><div class="stat-label">Paid Orders</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-top">—</div><div class="stat-label">Top Item</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-members">—</div><div class="stat-label">Loyalty Members</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-points">—</div><div class="stat-label">Points Issued</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-campaigns">—</div><div class="stat-label">Active Campaigns</div></div>
+      </div>
+    </div>
+
+    <!-- ── CAMPAIGNS (UC-09) ── -->
+    <div id="section-campaigns" style="display:none;">
+      <h2 class="section-title">Discount & Coupon Campaigns</h2>
+      <div class="card" style="margin-bottom:24px;">
+        <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:16px;">Create New Campaign</h3>
+        <div class="dash-form">
+          <label>Campaign Name</label>
+          <input type="text" id="c-name" placeholder="e.g. Weekend Special">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label>Discount Type</label>
+              <select id="c-type">
+                <option value="percentage">Percentage (%)</option>
+                <option value="fixed">Fixed Amount (Rs.)</option>
+              </select>
+            </div>
+            <div>
+              <label>Discount Value</label>
+              <input type="number" id="c-value" placeholder="e.g. 15">
+            </div>
+          </div>
+          <label>Coupon Code</label>
+          <input type="text" id="c-code" placeholder="e.g. SAVE15" style="text-transform:uppercase;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label>Start Date</label>
+              <input type="date" id="c-start">
+            </div>
+            <div>
+              <label>End Date</label>
+              <input type="date" id="c-end">
+            </div>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="createCampaign()">🚀 Publish Campaign</button>
+        <div id="campaign-result" style="margin-top:12px;font-size:0.9rem;"></div>
+      </div>
+
+      <h3 class="section-title" style="font-size:1.2rem;">Active Campaigns</h3>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="campaigns-table">
+          <thead><tr><th>Name</th><th>Code</th><th>Discount</th><th>Valid Until</th><th>Status</th><th>Used By</th></tr></thead>
+          <tbody id="campaigns-body"><tr><td colspan="6" style="text-align:center;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── INVENTORY (UC-11) ── -->
+    <div id="section-inventory" style="display:none;">
+      <h2 class="section-title">Inventory & Low-Stock Alerts</h2>
+      <div id="low-stock-banner"></div>
+      <button class="btn-sm" onclick="loadInventory()" style="margin-bottom:16px;">🔄 Refresh</button>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Stock</th><th>Threshold</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="inventory-body"><tr><td colspan="5" style="text-align:center;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── MENU (UC-12) ── -->
+    <div id="section-menu" style="display:none;">
+      <h2 class="section-title">Manage Menu</h2>
+      <div class="card" style="margin-bottom:24px;">
+        <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:16px;">Add New Item</h3>
+        <div class="dash-form">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div><label>Name</label><input type="text" id="m-name" placeholder="Item name"></div>
+            <div><label>Price (Rs.)</label><input type="number" id="m-price" placeholder="e.g. 350"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label>Category</label>
+              <select id="m-category">
+                <option value="Beverages">Beverages</option>
+                <option value="Food">Food</option>
+                <option value="Desserts">Desserts</option>
+              </select>
+            </div>
+            <div><label>Initial Stock</label><input type="number" id="m-stock" placeholder="e.g. 20"></div>
+          </div>
+          <label>Allergens (comma-separated)</label>
+          <input type="text" id="m-allergens" placeholder="e.g. gluten, dairy">
+        </div>
+        <button class="btn-sm" onclick="addMenuItem()">+ Add Item</button>
+        <div id="menu-add-result" style="margin-top:10px;font-size:0.9rem;"></div>
+      </div>
+
+      <h3 class="section-title" style="font-size:1.2rem;">Current Menu</h3>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Stock</th><th>Available</th><th>Actions</th></tr></thead>
+          <tbody id="menu-body"><tr><td colspan="7" style="text-align:center;">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  fetch('/api/me').then(r=>r.json()).then(user => {
+    if (!user.loggedIn || user.role !== 'admin') { location.href = 'login.html'; return; }
+    loadAnalytics();
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', async e => {
+    e.preventDefault();
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = 'login.html';
+  });
+
+  function showSection(name) {
+    ['analytics','campaigns','inventory','menu'].forEach(s => {
+      document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+    });
+    document.querySelectorAll('.sidebar nav a').forEach((a, i) => {
+      a.classList.toggle('active', ['analytics','campaigns','inventory','menu'][i] === name);
+    });
+    if (name === 'analytics') loadAnalytics();
+    if (name === 'campaigns') { loadCampaigns(); setTodayDates(); }
+    if (name === 'inventory') loadInventory();
+    if (name === 'menu') loadMenu();
+  }
+
+  function toast(msg, isErr=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' error' : '');
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  // ── UC-10: Analytics ──────────────────────────────────────
+  async function loadAnalytics() {
+    const res  = await fetch('/api/admin/analytics');
+    const data = await res.json();
+    if (!data.success) return;
+    document.getElementById('s-revenue').textContent   = data.totalRevenue;
+    document.getElementById('s-orders').textContent    = data.totalOrders;
+    document.getElementById('s-top').textContent       = data.topSellingItem;
+    document.getElementById('s-members').textContent   = data.activeLoyaltyMembers;
+    document.getElementById('s-points').textContent    = data.totalPointsIssued;
+    document.getElementById('s-campaigns').textContent = data.activeCampaigns;
+  }
+
+  // ── UC-09: Campaigns ──────────────────────────────────────
+  function setTodayDates() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('c-start').value = today;
+    const end = new Date(); end.setMonth(end.getMonth() + 1);
+    document.getElementById('c-end').value = end.toISOString().split('T')[0];
+  }
+
+  async function createCampaign() {
+    const body = {
+      name:          document.getElementById('c-name').value.trim(),
+      discountType:  document.getElementById('c-type').value,
+      discountValue: parseFloat(document.getElementById('c-value').value),
+      couponCode:    document.getElementById('c-code').value.trim().toUpperCase(),
+      startDate:     document.getElementById('c-start').value,
+      endDate:       document.getElementById('c-end').value,
+    };
+    const res  = await fetch('/api/admin/campaigns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    const el = document.getElementById('campaign-result');
+    if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
+    el.innerHTML = `<span style="color:#155724;">✓ Campaign "${data.campaign.name}" published!</span>`;
+    loadCampaigns();
+  }
+
+  async function loadCampaigns() {
+    const res  = await fetch('/api/admin/campaigns');
+    const data = await res.json();
+    const body = document.getElementById('campaigns-body');
+    if (!data.campaigns.length) {
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;">No campaigns yet.</td></tr>'; return;
+    }
+    body.innerHTML = data.campaigns.map(c => `
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td><code style="background:rgba(107,63,31,0.1);padding:2px 6px;border-radius:4px;">${c.couponCode}</code></td>
+        <td>${c.discountValue}${c.discountType === 'percentage' ? '%' : ' Rs.'}</td>
+        <td>${c.endDate}</td>
+        <td><span class="badge ${c.status === 'Active' ? 'badge-green' : 'badge-gray'}">${c.status}</span></td>
+        <td>${c.usedBy.length}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── UC-11: Inventory ──────────────────────────────────────
+  async function loadInventory() {
+    const res  = await fetch('/api/admin/inventory');
+    const data = await res.json();
+    const body = document.getElementById('inventory-body');
+    const banner = document.getElementById('low-stock-banner');
+
+    if (data.alerts.length > 0) {
+      banner.innerHTML = `
+        <div style="background:#f8d7da;border:1px solid #f5c6cb;border-radius:8px;padding:14px;margin-bottom:16px;color:#721c24;">
+          <strong>⚠ Low Stock Alerts:</strong>
+          ${data.alerts.map(a => `<span style="margin-left:8px;background:#f5c6cb;padding:2px 8px;border-radius:10px;font-size:0.82rem;">${a.name}: ${a.stock} left</span>`).join('')}
+        </div>`;
+    } else {
+      banner.innerHTML = '<div style="background:#d4edda;border-radius:8px;padding:12px;margin-bottom:16px;color:#155724;font-size:0.9rem;">✓ All items sufficiently stocked.</div>';
+    }
+
+    body.innerHTML = data.inventory.map(inv => `
+      <tr>
+        <td><strong>${inv.name}</strong></td>
+        <td>${inv.stock}</td>
+        <td>${inv.threshold}</td>
+        <td><span class="badge ${inv.stock <= inv.threshold ? 'badge-red' : 'badge-green'}">${inv.stock <= inv.threshold ? 'LOW' : 'OK'}</span></td>
+        <td>
+          <input type="number" id="restock-${inv.itemId}" value="${inv.stock}" min="0"
+            style="width:70px;padding:4px 8px;border:1px solid rgba(107,63,31,0.3);border-radius:4px;font-size:0.85rem;">
+          <button class="btn-sm" style="margin-left:6px;" onclick="restock('${inv.itemId}')">Restock</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function restock(itemId) {
+    const qty = parseInt(document.getElementById('restock-' + itemId).value);
+    const res  = await fetch(`/api/admin/inventory/${itemId}/restock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stock: qty })
+    });
+    const data = await res.json();
+    toast(data.success ? `Stock updated to ${qty}` : data.message, !data.success);
+    loadInventory();
+  }
+
+  // ── UC-12: Menu ───────────────────────────────────────────
+  async function loadMenu() {
+    const res  = await fetch('/api/admin/menu');
+    const data = await res.json();
+    const body = document.getElementById('menu-body');
+    body.innerHTML = data.items.map(m => `
+      <tr>
+        <td>${m.id}</td>
+        <td><strong>${m.name}</strong></td>
+        <td>Rs. ${m.price}</td>
+        <td>${m.category}</td>
+        <td>${m.stock}</td>
+        <td><span class="badge ${m.available ? 'badge-green' : 'badge-red'}">${m.available ? 'Yes' : 'No'}</span></td>
+        <td>
+          ${m.available
+            ? `<button class="btn-sm danger" onclick="deactivateItem('${m.id}')">Deactivate</button>`
+            : `<button class="btn-sm" onclick="activateItem('${m.id}')">Activate</button>`}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function addMenuItem() {
+    const allergens = document.getElementById('m-allergens').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const body = {
+      name:         document.getElementById('m-name').value.trim(),
+      price:        parseFloat(document.getElementById('m-price').value),
+      category:     document.getElementById('m-category').value,
+      initialStock: parseInt(document.getElementById('m-stock').value) || 0,
+      allergens,
+    };
+    const res  = await fetch('/api/admin/menu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    const el = document.getElementById('menu-add-result');
+    if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
+    el.innerHTML = `<span style="color:#155724;">✓ ${data.item.name} added (ID: ${data.item.id})</span>`;
+    loadMenu();
+  }
+
+  async function deactivateItem(itemId) {
+    if (!confirm('Deactivate this item?')) return;
+    const res  = await fetch(`/api/admin/menu/${itemId}`, { method: 'DELETE' });
+    const data = await res.json();
+    toast(data.success ? data.message : data.message, !data.success);
+    loadMenu();
+  }
+
+  async function activateItem(itemId) {
+    const res  = await fetch(`/api/admin/menu/${itemId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ available: true })
+    });
+    const data = await res.json();
+    toast(data.success ? 'Item activated!' : data.message, !data.success);
+    loadMenu();
+  }
+</script>
+</body>
+</html>

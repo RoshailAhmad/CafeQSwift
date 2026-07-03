@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code — Smart Café</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="index.html">SmartCafe</a>
+    <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+    </ul>
+</nav>
+
+<div style="min-height:100vh;background-image:url('image1.webp');background-size:cover;padding:100px 40px 60px;">
+    <div class="card" style="max-width:500px;margin:0 auto;text-align:center;">
+
+        <h2 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:8px;font-size:2rem;">
+            📱 Scan to Order
+        </h2>
+        <p style="color:#5c3a1e;margin-bottom:28px;font-size:0.95rem;">
+            Scan this QR code with your phone to view our menu and place your order!
+        </p>
+
+        <div style="display:inline-block;background:white;padding:28px;border-radius:20px;box-shadow:0 4px 24px rgba(59,31,10,0.2);">
+            <div id="main-qr"></div>
+            <p style="font-family:'Playfair Display',serif;font-size:1.3rem;color:#6b3f1f;margin-top:16px;font-weight:700;">☕ Smart Café</p>
+            <p style="font-size:0.8rem;color:#5c3a1e;margin-top:4px;">Scan to view menu & order</p>
+        </div>
+
+        <button class="btn" style="width:auto;padding:14px 40px;display:inline-block;margin-top:24px;" onclick="window.print()">
+            🖨️ Print QR Code
+        </button>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .navbar, button { display: none !important; }
+        body { background: white !important; }
+        .card { box-shadow: none !important; }
+    }
+</style>
+
+<script>
+    // ⚠ YOUR PC's IP ADDRESS — change this if your IP changes
+    const SERVER_IP = '192.168.18.32';
+    const qrUrl = `http://${SERVER_IP}:3000/table-select.html`;
+
+    new QRCode(document.getElementById('main-qr'), {
+        text: qrUrl,
+        width: 220,
+        height: 220,
+        colorDark: '#3b1f0a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+</script>
+</body>
+</html>

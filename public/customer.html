@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer — Smart Café</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a class="logo" href="index.html">SmartCafe</a>
+    <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><span id="nav-user" style="color:#5c3a1e;font-weight:700;font-size:0.85rem;"></span></li>
+        <li><a href="#" id="logout-btn" class="btn-nav outline">Logout</a></li>
+    </ul>
+</nav>
+
+<div class="dash-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="user-info">
+            <div class="avatar" id="avatar">A</div>
+            <div class="name" id="user-name">Loading…</div>
+            <div class="role">Customer</div>
+        </div>
+        <nav>
+            <a href="#" class="active" onclick="showSection('order')">
+                <span class="icon">🛒</span> Place Order
+            </a>
+            <a href="#" onclick="showSection('track')">
+                <span class="icon">📍</span> Track Order
+            </a>
+            <a href="#" onclick="showSection('loyalty')">
+                <span class="icon">⭐</span> Loyalty Points
+            </a>
+            <a href="#" onclick="showSection('budget')">
+                <span class="icon">💰</span> Budget Limit
+            </a>
+            <a href="#" onclick="showSection('myorders')">
+                <span class="icon">📋</span> My Orders
+            </a>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- ── ORDER SECTION ── -->
+        <div id="section-order">
+            <div class="customer-hero">
+                <div>
+                    <h2>Order from your table</h2>
+                </div>
+                <div class="content-panel">
+                    <h3>Start an Order</h3>
+                    <div class="dash-form">
+                        <label for="table-select">Table</label>
+                        <select id="table-select" onchange="updateSelectedTableLabel()">
+                            <option value="T1">Table T1</option>
+                            <option value="T2">Table T2</option>
+                            <option value="T3">Table T3</option>
+                            <option value="T4">Table T4</option>
+                            <option value="T5">Table T5</option>
+                            <option value="T6">Table T6</option>
+                            <option value="T7">Table T7</option>
+                            <option value="T8">Table T8</option>
+                            <option value="T9">Table T9</option>
+                            <option value="T10">Table T10</option>
+                            <option value="T11">Table T11</option>
+                            <option value="T12">Table T12</option>
+                        </select>
+                    </div>
+                    <button class="btn-sm" onclick="loadMenu()">Load Menu</button>
+                </div>
+            </div>
+
+            <div id="menu-area" style="display:none;">
+                <div class="order-workspace">
+                    <div>
+                        <div class="order-toolbar">
+                            <div class="order-toolbar-inner">
+                                <div>
+                                    <p class="section-kicker">Live menu</p>
+                                    <h2 class="section-title" style="margin-bottom:0;">Available Items</h2>
+                                </div>
+                                <button class="btn-sm secondary" onclick="loadMenu()">Refresh Menu</button>
+                            </div>
+                        </div>
+                        <div id="menu-grid" class="menu-grid"></div>
+                    </div>
+
+                    <aside class="cart-panel">
+                        <h3>Your Cart</h3>
+                        <div id="cart-summary" style="min-height:48px;color:#64746e;font-size:0.92rem;">No items yet.</div>
+                        <div class="dash-form" style="margin-top:16px;">
+                            <label for="special-req">Special Requests</label>
+                            <input type="text" id="special-req" placeholder="No onions, extra sauce, less sugar">
+                        </div>
+                        <div class="cart-total-row">
+                            <span>Total</span>
+                            <strong>Rs. <span id="cart-total">0</span></strong>
+                        </div>
+                        <button class="btn-sm" style="width:100%;margin-top:14px;" onclick="placeOrder()">Confirm Order</button>
+                    </aside>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TRACK SECTION ── -->
+        <div id="section-track" style="display:none;">
+            <h2 class="section-title">Track Your Order</h2>
+            <div class="card">
+                <div class="dash-form" style="display:flex;gap:12px;align-items:flex-end;">
+                    <div style="flex:1;">
+                        <label>Order ID</label>
+                        <input type="text" id="track-id" placeholder="e.g. AB12CD34" style="text-transform:uppercase;">
+                    </div>
+                    <button class="btn-sm" onclick="trackOrder()">Track</button>
+                </div>
+                <div id="track-result" style="margin-top:20px;"></div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:14px;">Quick Pick — My Orders</h3>
+                <div id="quick-orders"></div>
+            </div>
+        </div>
+
+        <!-- ── LOYALTY SECTION ── -->
+        <div id="section-loyalty" style="display:none;">
+            <h2 class="section-title">Loyalty Points</h2>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-val" id="loyalty-pts">—</div>
+                    <div class="stat-label">Your Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="loyalty-equiv">—</div>
+                    <div class="stat-label">Value (Rs.)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:16px;">Apply Discount to an Order</h3>
+                <div class="dash-form">
+                    <label>Order ID</label>
+                    <input type="text" id="discount-order-id" placeholder="Order ID" style="text-transform:uppercase;">
+                    <label>Coupon Code (optional)</label>
+                    <input type="text" id="coupon-input" placeholder="e.g. WEEKEND10" style="text-transform:uppercase;">
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn-sm" onclick="applyDiscount('coupon')">Apply Coupon</button>
+                    <button class="btn-sm" onclick="applyDiscount('points')">Redeem Points</button>
+                </div>
+                <div id="discount-result" style="margin-top:14px;font-size:0.9rem;"></div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:14px;">Pay an Order</h3>
+                <div class="dash-form" style="display:flex;gap:12px;align-items:flex-end;">
+                    <div style="flex:1;">
+                        <label>Order ID</label>
+                        <input type="text" id="pay-order-id" placeholder="Order ID" style="text-transform:uppercase;">
+                    </div>
+                    <button class="btn-sm" onclick="payOrder()">Pay & Earn Points 💳</button>
+                </div>
+                <div id="pay-result" style="margin-top:12px;font-size:0.9rem;"></div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:14px;">Points History</h3>
+                <div id="loyalty-history"></div>
+            </div>
+        </div>
+
+        <!-- ── BUDGET SECTION ── -->
+        <div id="section-budget" style="display:none;">
+            <h2 class="section-title">Spending Limit</h2>
+            <div class="card" style="max-width:420px;">
+                <div class="dash-form">
+                    <label>Set Limit (Rs.)</label>
+                    <input type="number" id="budget-input" placeholder="e.g. 1500" min="1">
+                </div>
+                <button class="btn-sm" onclick="setLimit()">Save Limit</button>
+                <div id="budget-status" style="margin-top:20px;"></div>
+            </div>
+        </div>
+
+        <!-- ── MY ORDERS SECTION ── -->
+        <div id="section-myorders" style="display:none;">
+            <h2 class="section-title">My Orders</h2>
+            <div style="overflow-x:auto;">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Order ID</th><th>Table</th><th>Status</th>
+                        <th>Total (Rs.)</th><th>Paid</th><th>Placed At</th>
+                    </tr>
+                    </thead>
+                    <tbody id="my-orders-body">
+                    <tr><td colspan="6" style="text-align:center;color:#5c3a1e;">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="order-modal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal()">✕</button>
+        <h3>✅ Order Placed!</h3>
+        <p style="color:#5c3a1e;margin-bottom:16px;">Your order has been received. The waiter has been notified.</p>
+        <div id="modal-order-info"></div>
+        <button class="btn-sm" style="margin-top:20px;width:100%;" onclick="closeModal()">Done</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    let cart = {};
+    let currentMenu = [];
+
+    // ── Auth guard + QR table auto-select ─────────────────────
+    fetch('/api/me').then(r => r.json()).then(user => {
+        if (!user.loggedIn || user.role !== 'customer') {
+            location.href = 'login.html'; return;
+        }
+        document.getElementById('user-name').textContent = user.name;
+        document.getElementById('nav-user').textContent = `Hi, ${user.name}`;
+        document.getElementById('avatar').textContent = user.name[0].toUpperCase();
+        updateSelectedTableLabel();
+        loadBudgetStatus();
+        loadMyOrdersQuick();
+
+        // Auto-select table if came from QR code scan
+        const urlParams = new URLSearchParams(location.search);
+        const scannedTable = urlParams.get('table') || sessionStorage.getItem('scannedTable');
+        if (scannedTable) {
+            const sel = document.getElementById('table-select');
+            if (sel) sel.value = scannedTable;
+            updateSelectedTableLabel();
+            sessionStorage.removeItem('scannedTable');
+            loadMenu();
+            // Show welcome banner
+            const banner = document.createElement('div');
+            banner.style.cssText = 'background:rgba(107,63,31,0.12);border-radius:10px;padding:12px 16px;margin-bottom:16px;color:#3b1f0a;font-size:0.88rem;';
+            banner.innerHTML = `📱 Welcome! You scanned the QR for <strong>Table ${scannedTable.replace('T','')}</strong>. Menu loaded automatically!`;
+            const sec = document.getElementById('section-order');
+            if (sec) sec.insertBefore(banner, sec.firstChild);
+        }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async e => {
+        e.preventDefault();
+        await fetch('/api/logout', { method: 'POST' });
+        location.href = 'login.html';
+    });
+
+    // ── Section switching ─────────────────────────────────────
+    function showSection(name) {
+        ['order','track','loyalty','budget','myorders'].forEach(s => {
+            document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+        });
+        document.querySelectorAll('.sidebar nav a').forEach((a, i) => {
+            a.classList.toggle('active', ['order','track','loyalty','budget','myorders'][i] === name);
+        });
+        if (name === 'loyalty')  loadLoyalty();
+        if (name === 'myorders') loadMyOrders();
+        if (name === 'budget')   loadBudgetStatus();
+        if (name === 'track')    loadMyOrdersQuick();
+    }
+
+    // ── Toast ─────────────────────────────────────────────────
+    function toast(msg, isErr = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show' + (isErr ? ' error' : '');
+        setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    function updateSelectedTableLabel() {
+        const select = document.getElementById('table-select');
+        const label = document.getElementById('selected-table-label');
+        if (select && label) label.textContent = select.options[select.selectedIndex].textContent;
+    }
+
+    // ── UC-01: Load Menu ──────────────────────────────────────
+    async function loadMenu() {
+        const tableId = document.getElementById('table-select').value;
+        updateSelectedTableLabel();
+        const res  = await fetch(`/api/menu/${tableId}`);
+        const data = await res.json();
+        if (!data.success) { toast(data.message || 'Failed to load menu', true); return; }
+
+        currentMenu = data.menu;
+        cart = {};
+        document.getElementById('menu-area').style.display = '';
+        renderMenuGrid();
+        renderCart();
+    }
+
+    function renderMenuGrid() {
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = currentMenu.map(m => `
+      <div class="menu-item-card ${cart[m.id] ? 'selected' : ''}" id="card-${m.id}">
+        <div class="item-name">${m.name}</div>
+        <div class="item-price">Rs. ${m.price}</div>
+        <div class="item-cat">${m.category}</div>
+        ${m.allergens ? `<div style="font-size:0.72rem;color:#8b5a2b;margin-top:4px;">⚠ ${m.allergens}</div>` : ''}
+        <div class="qty-ctrl">
+          <button onclick="changeQty('${m.id}', -1, ${m.price}, '${m.name}')">−</button>
+          <span id="qty-${m.id}">${cart[m.id]?.qty || 0}</span>
+          <button onclick="changeQty('${m.id}', 1, ${m.price}, '${m.name}')">+</button>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    function changeQty(id, delta, price, name) {
+        if (!cart[id]) cart[id] = { name, price, qty: 0, menuItemId: id };
+        cart[id].qty = Math.max(0, cart[id].qty + delta);
+        if (cart[id].qty === 0) delete cart[id];
+        renderMenuGrid();
+        renderCart();
+    }
+
+    function renderCart() {
+        const items = Object.values(cart);
+        const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+        const count = items.reduce((s, i) => s + i.qty, 0);
+        document.getElementById('cart-total').textContent = total;
+        document.getElementById('cart-count').textContent = count;
+        if (items.length === 0) {
+            document.getElementById('cart-summary').textContent = 'No items yet.'; return;
+        }
+        document.getElementById('cart-summary').innerHTML = items.map(i =>
+            `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(107,63,31,0.1);">
+        <span>${i.qty}× ${i.name}</span><span>Rs. ${i.price * i.qty}</span>
+      </div>`
+        ).join('');
+    }
+
+    async function placeOrder() {
+        const items = Object.values(cart).map(i => ({
+            menuItemId: i.menuItemId, qty: i.qty, specialNote: ''
+        }));
+        if (items.length === 0) { toast('Add items first!', true); return; }
+
+        const tableId = document.getElementById('table-select').value;
+        const specialRequests = document.getElementById('special-req').value;
+
+        const res  = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tableId, items, specialRequests })
+        });
+        const data = await res.json();
+        if (!data.success) { toast(data.message, true); return; }
+
+        document.getElementById('modal-order-info').innerHTML = `
+      <p><strong>Order ID:</strong> ${data.order.id}</p>
+      <p><strong>Table:</strong> ${data.order.tableId}</p>
+      <p><strong>Total:</strong> Rs. ${data.order.subtotal}</p>
+      <p style="margin-top:8px;font-size:0.85rem;color:#5c3a1e;">Waiter ${data.waiterNotified} has been notified.</p>
+    `;
+        document.getElementById('order-modal').classList.add('open');
+        cart = {};
+        renderMenuGrid();
+        renderCart();
+    }
+
+    function closeModal() { document.getElementById('order-modal').classList.remove('open'); }
+
+    // ── UC-02: Track Order ────────────────────────────────────
+    async function trackOrder() {
+        const id = document.getElementById('track-id').value.trim().toUpperCase();
+        if (!id) { toast('Enter an Order ID', true); return; }
+        const res  = await fetch(`/api/orders/${id}/track`);
+        const data = await res.json();
+        const el   = document.getElementById('track-result');
+        if (!data.success) { el.innerHTML = `<p style="color:#8b0000;">${data.message}</p>`; return; }
+
+        const stages = ['Pending','Acknowledged','Preparing','Ready','Served'];
+        const cur = stages.indexOf(data.status);
+        el.innerHTML = `
+      <p><strong>Order:</strong> ${data.orderId} — Table ${data.tableId}</p>
+      <div class="timeline" style="margin-top:16px;">
+        ${stages.map((s, i) => `
+          <div class="timeline-step ${i < cur ? 'done' : i === cur ? 'active' : ''}">
+            <div class="timeline-dot">${i < cur ? '✓' : i === cur ? '●' : ''}</div>
+            <div class="timeline-label">${s}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    }
+
+    async function loadMyOrdersQuick() {
+        const res  = await fetch('/api/orders/mine');
+        const data = await res.json();
+        const el   = document.getElementById('quick-orders');
+        if (!data.success || data.orders.length === 0) {
+            el.innerHTML = '<p style="color:#5c3a1e;font-size:0.88rem;">No orders yet.</p>'; return;
+        }
+        el.innerHTML = data.orders.slice(-5).reverse().map(o => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(107,63,31,0.1);cursor:pointer;"
+           onclick="document.getElementById('track-id').value='${o.id}';trackOrder();">
+        <span><strong>${o.id}</strong> — Table ${o.tableId}</span>
+        <span class="badge ${statusBadge(o.status)}">${o.status}</span>
+      </div>
+    `).join('');
+    }
+
+    // ── UC-03 / UC-04: Loyalty ────────────────────────────────
+    async function loadLoyalty() {
+        const res  = await fetch('/api/customer/loyalty');
+        const data = await res.json();
+        if (!data.success) return;
+        document.getElementById('loyalty-pts').textContent = data.points;
+        document.getElementById('loyalty-equiv').textContent = `Rs. ${data.points}`;
+        const hist = document.getElementById('loyalty-history');
+        if (!data.history || data.history.length === 0) {
+            hist.innerHTML = '<p style="color:#5c3a1e;">No history yet.</p>'; return;
+        }
+        hist.innerHTML = `<table class="data-table">
+      <thead><tr><th>Order</th><th>Points Earned</th><th>Balance After</th><th>Date</th></tr></thead>
+      <tbody>${data.history.map(h => `
+        <tr>
+          <td>${h.orderId}</td>
+          <td>+${h.pointsEarned}</td>
+          <td>${h.newBalance}</td>
+          <td>${new Date(h.creditedAt).toLocaleDateString()}</td>
+        </tr>
+      `).join('')}</tbody>
+    </table>`;
+    }
+
+    async function applyDiscount(type) {
+        const orderId = document.getElementById('discount-order-id').value.trim().toUpperCase();
+        if (!orderId) { toast('Enter an Order ID', true); return; }
+        const body = type === 'coupon'
+            ? { couponCode: document.getElementById('coupon-input').value.trim().toUpperCase() }
+            : { redeemPoints: true };
+        const res  = await fetch(`/api/orders/${orderId}/discount`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        const el = document.getElementById('discount-result');
+        if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
+        el.innerHTML = `<span style="color:#155724;">✓ ${data.message || 'Discount applied!'} New total: Rs. ${data.newTotal}</span>`;
+        loadLoyalty();
+    }
+
+    async function payOrder() {
+        const orderId = document.getElementById('pay-order-id').value.trim().toUpperCase();
+        if (!orderId) { toast('Enter an Order ID', true); return; }
+        const res  = await fetch(`/api/orders/${orderId}/pay`, { method: 'POST' });
+        const data = await res.json();
+        const el = document.getElementById('pay-result');
+        if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
+        el.innerHTML = `<span style="color:#155724;">✓ Paid! You earned ${data.points?.pointsEarned || 0} points.</span>`;
+        loadLoyalty();
+    }
+
+    // ── UC-05: Budget ─────────────────────────────────────────
+    async function setLimit() {
+        const limit = parseFloat(document.getElementById('budget-input').value);
+        if (!limit || limit <= 0) { toast('Enter a valid amount', true); return; }
+        const res  = await fetch('/api/customer/spending-limit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ limit })
+        });
+        const data = await res.json();
+        toast(data.success ? data.message : data.message, !data.success);
+        loadBudgetStatus();
+    }
+
+    async function loadBudgetStatus() {
+        const res  = await fetch('/api/customer/spending-limit');
+        const data = await res.json();
+        const el = document.getElementById('budget-status');
+        if (!el) return;
+        if (!data.limit) {
+            document.getElementById('budget-mini').textContent = 'No limit';
+            el.innerHTML = '<p style="color:#5c3a1e;">No spending limit set.</p>'; return;
+        }
+        const pct   = Math.min(100, (data.sessionTotal / data.limit) * 100);
+        const color = pct >= 100 ? '#8b0000' : pct >= 80 ? '#856404' : '#155724';
+        document.getElementById('budget-mini').textContent = `Rs. ${data.sessionTotal} / ${data.limit}`;
+        el.innerHTML = `
+      <p style="color:${color};font-weight:700;margin-bottom:8px;">
+        ${data.alert ? data.alert.message : `✓ Within budget — Rs. ${data.sessionTotal} of Rs. ${data.limit}`}
+      </p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+      <p style="font-size:0.8rem;color:#5c3a1e;margin-top:4px;">${pct.toFixed(0)}% used</p>
+    `;
+    }
+
+    // ── My Orders ─────────────────────────────────────────────
+    async function loadMyOrders() {
+        const res  = await fetch('/api/orders/mine');
+        const data = await res.json();
+        const body = document.getElementById('my-orders-body');
+        if (!data.success || data.orders.length === 0) {
+            body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#5c3a1e;">No orders yet.</td></tr>'; return;
+        }
+        body.innerHTML = data.orders.reverse().map(o => `
+      <tr>
+        <td><strong>${o.id}</strong></td>
+        <td>${o.tableId}</td>
+        <td><span class="badge ${statusBadge(o.status)}">${o.status}</span></td>
+        <td>Rs. ${o.total}</td>
+        <td>${o.paid
+            ? '<span class="badge badge-green">Yes</span>'
+            : '<span class="badge badge-red">No</span>'}</td>
+        <td>${new Date(o.createdAt).toLocaleString()}</td>
+      </tr>
+    `).join('');
+    }
+
+    function statusBadge(s) {
+        const map = {
+            Pending:'badge-yellow', Acknowledged:'badge-blue',
+            Preparing:'badge-blue', Ready:'badge-green', Served:'badge-gray'
+        };
+        return map[s] || 'badge-gray';
+    }
+</script>
+</body>
+</html>

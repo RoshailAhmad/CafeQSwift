@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Table — Smart Café</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="index.html">☕ CAFÉ</a>
+</nav>
+
+<div class="page-center">
+    <div class="card" style="max-width:420px;text-align:center;">
+
+        <div style="font-size:3rem;margin-bottom:12px;">☕</div>
+        <h2 style="margin-bottom:8px;">Welcome to Smart Café!</h2>
+        <p style="color:#5c3a1e;font-size:0.92rem;margin-bottom:28px;">
+            Please select your table number to get started.
+        </p>
+
+        <!-- Table buttons -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px;">
+            <button class="table-btn" onclick="selectTable('T1')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">1</span>
+                <span class="table-label">Table 1</span>
+            </button>
+            <button class="table-btn" onclick="selectTable('T2')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">2</span>
+                <span class="table-label">Table 2</span>
+            </button>
+            <button class="table-btn" onclick="selectTable('T3')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">3</span>
+                <span class="table-label">Table 3</span>
+            </button>
+            <button class="table-btn" onclick="selectTable('T4')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">4</span>
+                <span class="table-label">Table 4</span>
+            </button>
+            <button class="table-btn" onclick="selectTable('T5')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">5</span>
+                <span class="table-label">Table 5</span>
+            </button>
+            <button class="table-btn" onclick="selectTable('T6')">
+                <span class="table-icon">🪑</span>
+                <span class="table-num">6</span>
+                <span class="table-label">Table 6</span>
+            </button>
+        </div>
+
+        <p style="font-size:0.78rem;color:#8b5a2b;">
+            After selecting your table, you'll be asked to login or create an account.
+        </p>
+    </div>
+</div>
+
+<style>
+    .table-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 8px;
+        background: var(--card);
+        border: 2px solid rgba(107,63,31,0.15);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Lato', sans-serif;
+        gap: 4px;
+    }
+    .table-btn:hover {
+        background: var(--brown-btn);
+        border-color: var(--brown-btn);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(107,63,31,0.3);
+    }
+    .table-btn:hover .table-icon,
+    .table-btn:hover .table-num,
+    .table-btn:hover .table-label {
+        color: white !important;
+    }
+    .table-icon { font-size: 1.4rem; }
+    .table-num {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--brown);
+        line-height: 1;
+    }
+    .table-label {
+        font-size: 0.7rem;
+        color: var(--text-mid);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<script>
+    function selectTable(tableId) {
+        // Save selected table
+        sessionStorage.setItem('scannedTable', tableId);
+
+        // Check if already logged in
+        fetch('/api/me').then(r => r.json()).then(user => {
+            if (user.loggedIn && user.role === 'customer') {
+                // Already logged in — go straight to customer page
+                location.href = `customer.html?table=${tableId}`;
+            } else {
+                // Not logged in — go to login with table pre-selected
+                location.href = `login.html?table=${tableId}`;
+            }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Café</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="logo" href="index.html">☕ CAFÉ</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="#menu-section">Menu</a></li>
+    <li><a href="#about-section">About Us</a></li>
+    <li><a href="#contact-section">Contact</a></li>
+    <li id="nav-login-wrap"><a href="login.html" class="btn-nav outline">Login</a></li>
+    <li id="nav-signup-wrap"><a href="signup-role.html" class="btn-nav">Signup</a></li>
+    <li id="nav-dashboard-wrap" style="display:none"><a href="#" id="go-dashboard" class="btn-nav">Dashboard</a></li>
+    <li id="nav-logout-wrap" style="display:none"><a href="#" id="logout-btn" class="btn-nav outline">Logout</a></li>
+  </ul>
+</nav>
+
+<!-- HERO 1 -->
+<section class="hero" style="min-height:100vh;">
+  <div class="hero-content">
+    <h1>Sip Happens,<br>We're Here for It</h1>
+    <p style="color:rgba(253,246,238,0.85);font-size:1.1rem;margin-top:18px;max-width:400px;line-height:1.7;">
+      Order from your table, track your meal in real time, and earn rewards with every sip.
+    </p>
+    <a href="signup-role.html" class="btn" style="display:inline-block;width:auto;margin-top:32px;padding:14px 36px;">
+      Get Started
+    </a>
+  </div>
+  <div class="hero-img">
+    <img src="image3.png" alt="Café Drink">
+  </div>
+</section>
+
+<!-- HERO 2 -->
+<section class="hero" id="about-section" style="min-height:80vh;">
+  <div class="hero-content">
+    <h1 style="font-style:normal;font-size:2.5rem;">About Our Café</h1>
+    <p style="color:rgba(253,246,238,0.85);font-size:1rem;margin-top:18px;max-width:420px;line-height:1.8;">
+      We blend passion with flavour. From artisan espressos to handcrafted desserts —
+      every item on our menu is made with love. Scan your table's QR code, order at your
+      pace, and let us take care of the rest.
+    </p>
+  </div>
+  <div class="hero-img">
+    <img src="image2.png" alt="Coffee Splash">
+  </div>
+</section>
+
+<!-- MENU PREVIEW -->
+<section id="menu-section" style="padding:60px 80px;background:rgba(200,169,126,0.6);">
+  <h2 style="font-family:'Playfair Display',serif;font-size:2rem;color:#3b1f0a;margin-bottom:32px;text-align:center;">Our Menu</h2>
+  <div id="menu-preview" class="menu-grid">
+    <div style="text-align:center;color:#5c3a1e;grid-column:1/-1;">Loading menu…</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact-section" style="padding:60px 80px;text-align:center;">
+  <div class="card" style="max-width:520px;margin:0 auto;">
+    <h2>Contact Us</h2>
+    <p style="color:#5c3a1e;line-height:1.8;margin-bottom:18px;">
+      📍 123 Brew Street, Rawalpindi, Punjab<br>
+      📞 +92 300 1234567<br>
+      ✉️ hello@smartcafe.pk
+    </p>
+    <p style="color:#5c3a1e;font-size:0.88rem;">Open daily · 8 AM – 11 PM</p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Check session
+  fetch('/api/me').then(r=>r.json()).then(user => {
+    if (user.loggedIn) {
+      document.getElementById('nav-login-wrap').style.display = 'none';
+      document.getElementById('nav-signup-wrap').style.display = 'none';
+      document.getElementById('nav-dashboard-wrap').style.display = '';
+      document.getElementById('nav-logout-wrap').style.display = '';
+      const dashLink = document.getElementById('go-dashboard');
+      if (user.role === 'customer') dashLink.href = 'customer.html';
+      else if (user.role === 'staff') dashLink.href = 'staff.html';
+      else dashLink.href = 'admin.html';
+    }
+  });
+
+  // Logout
+  document.getElementById('logout-btn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await fetch('/api/logout', { method: 'POST' });
+    location.reload();
+  });
+
+  // Load menu preview
+  fetch('/api/menu/T1').then(r=>r.json()).then(data => {
+    const grid = document.getElementById('menu-preview');
+    if (!data.success) { grid.innerHTML = '<p>Log in to view the full menu.</p>'; return; }
+    grid.innerHTML = data.menu.map(m => `
+      <div class="menu-item-card" style="cursor:default;">
+        <div class="item-name">${m.name}</div>
+        <div class="item-price">Rs. ${m.price}</div>
+        <div class="item-cat">${m.category}</div>
+        ${m.allergens.length ? `<div style="font-size:0.72rem;color:#8b5a2b;margin-top:4px;">⚠ ${m.allergens.join(', ')}</div>` : ''}
+      </div>
+    `).join('');
+  }).catch(() => {
+    document.getElementById('menu-preview').innerHTML = '<p style="color:#5c3a1e;">Menu available after login.</p>';
+  });
+</script>
+</body>
+</html>

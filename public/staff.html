@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff — Smart Café</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="logo" href="index.html">SmartCafe</a>
+  <ul class="nav-links">
+    <li><span id="nav-user" style="color:#5c3a1e;font-weight:700;font-size:0.85rem;"></span></li>
+    <li><a href="#" id="logout-btn" class="btn-nav outline">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="user-info">
+      <div class="avatar" id="avatar">S</div>
+      <div class="name" id="user-name">Loading…</div>
+      <div class="role">Staff / Waiter</div>
+    </div>
+    <nav>
+      <a href="#" class="active" onclick="showSection('notifications')">
+        <span class="icon"></span> Notifications
+        <span id="notif-count" class="badge badge-red" style="margin-left:auto;display:none;"></span>
+      </a>
+      <a href="#" onclick="showSection('tables')">
+        <span class="icon"></span> Tables
+      </a>
+      <a href="#" onclick="showSection('special')">
+        <span class="icon"></span> Special Requests
+      </a>
+      <a href="#" onclick="showSection('orders')">
+        <span class="icon"></span> Order Stages
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- ── NOTIFICATIONS (UC-06) ── -->
+    <div id="section-notifications">
+      <h2 class="section-title">Order Notifications</h2>
+      <button class="btn-sm" onclick="loadNotifications()" style="margin-bottom:16px;">Refresh</button>
+      <div id="notifications-list"></div>
+    </div>
+
+    <!-- ── TABLES (UC-07) ── -->
+    <div id="section-tables" style="display:none;">
+      <h2 class="section-title">Manage Tables</h2>
+      <button class="btn-sm" onclick="loadTables()" style="margin-bottom:16px;">Refresh</button>
+      <div id="table-grid" class="table-grid"></div>
+    </div>
+
+    <!-- ── SPECIAL REQUESTS (UC-08) ── -->
+    <div id="section-special" style="display:none;">
+      <h2 class="section-title">Special Requests</h2>
+      <button class="btn-sm" onclick="loadSpecialRequests()" style="margin-bottom:16px;">Refresh</button>
+      <div id="special-list"></div>
+    </div>
+
+    <!-- ── ORDER STAGES ── -->
+    <div id="section-orders" style="display:none;">
+      <h2 class="section-title">Update Order Stage</h2>
+      <div class="card" style="max-width:420px;">
+        <div class="dash-form">
+          <label>Order ID</label>
+          <input type="text" id="stage-order-id" placeholder="Order ID" style="text-transform:uppercase;">
+          <label>New Stage</label>
+          <select id="stage-select">
+            <option value="Acknowledged">Acknowledged</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Ready">Ready</option>
+            <option value="Served">Served</option>
+          </select>
+        </div>
+        <button class="btn-sm" onclick="updateStage()">Update Stage</button>
+        <div id="stage-result" style="margin-top:12px;font-size:0.9rem;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Table status modal -->
+<div class="modal-overlay" id="table-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeTableModal()">✕</button>
+    <h3 id="table-modal-title">Update Table</h3>
+    <input type="hidden" id="modal-table-id">
+    <div class="dash-form" style="margin-top:16px;">
+      <label>New Status</label>
+      <select id="table-status-select">
+        <option value="Occupied">Occupied</option>
+        <option value="Served">Served</option>
+        <option value="Pending Payment">Pending Payment</option>
+        <option value="Available">Available</option>
+      </select>
+    </div>
+    <button class="btn-sm" style="width:100%;margin-top:8px;" onclick="saveTableStatus()">Update</button>
+    <div id="table-modal-result" style="margin-top:10px;font-size:0.88rem;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let myWaiterId = null;
+
+  fetch('/api/me').then(r=>r.json()).then(user => {
+    if (!user.loggedIn || user.role !== 'staff') { location.href = 'login.html'; return; }
+    myWaiterId = user.id;
+    document.getElementById('user-name').textContent = user.name;
+    document.getElementById('nav-user').textContent = `Hi, ${user.name}`;
+    document.getElementById('avatar').textContent = user.name[0].toUpperCase();
+    loadNotifications();
+    // Auto-refresh notifications every 10s
+    setInterval(loadNotifications, 10000);
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', async e => {
+    e.preventDefault();
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = 'login.html';
+  });
+
+  function showSection(name) {
+    ['notifications','tables','special','orders'].forEach(s => {
+      document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+    });
+    document.querySelectorAll('.sidebar nav a').forEach((a, i) => {
+      a.classList.toggle('active', ['notifications','tables','special','orders'][i] === name);
+    });
+    if (name === 'tables') loadTables();
+    if (name === 'special') loadSpecialRequests();
+  }
+
+  function toast(msg, isErr=false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' error' : '');
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  // ── UC-06: Notifications ──────────────────────────────────
+  async function loadNotifications() {
+    const res  = await fetch('/api/staff/notifications');
+    const data = await res.json();
+    const el   = document.getElementById('notifications-list');
+    if (!data.success) { el.innerHTML = '<p style="color:#8b0000;">Error loading.</p>'; return; }
+
+    const newCount = data.notifications.filter(n => !n.acknowledged).length;
+    const badge = document.getElementById('notif-count');
+    if (newCount > 0) { badge.textContent = newCount; badge.style.display = ''; }
+    else badge.style.display = 'none';
+
+    if (data.notifications.length === 0) {
+      el.innerHTML = '<div class="card"><p style="color:#5c3a1e;text-align:center;">No notifications yet.</p></div>'; return;
+    }
+
+    el.innerHTML = [...data.notifications].reverse().map(n => `
+      <div class="card" style="margin-bottom:16px;border-left:4px solid ${n.acknowledged ? '#ccc' : '#27ae60'};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <span class="badge ${n.acknowledged ? 'badge-gray' : 'badge-green'}">${n.acknowledged ? 'Acknowledged' : 'NEW'}</span>
+            <strong style="margin-left:10px;">Order ${n.orderId}</strong> — Table ${n.tableId}
+          </div>
+          <small style="color:#5c3a1e;">${new Date(n.receivedAt).toLocaleTimeString()}</small>
+        </div>
+        <div style="margin-top:12px;">
+          ${n.items.map(i => `<div style="padding:3px 0;font-size:0.9rem;">• ${i.qty}× ${i.name}${i.specialNote ? ` <em style="color:#8b5a2b;">(${i.specialNote})</em>` : ''}</div>`).join('')}
+          ${n.specialRequests ? `<div style="margin-top:8px;font-size:0.85rem;color:#6b3f1f;"><strong>Special:</strong> ${n.specialRequests}</div>` : ''}
+        </div>
+        ${!n.acknowledged ? `
+          <button class="btn-sm" style="margin-top:14px;" onclick="acknowledge('${n.orderId}')">✓ Acknowledge</button>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function acknowledge(orderId) {
+    const res  = await fetch(`/api/staff/orders/${orderId}/acknowledge`, { method: 'POST' });
+    const data = await res.json();
+    toast(data.success ? 'Order acknowledged!' : data.message, !data.success);
+    loadNotifications();
+  }
+
+  // ── UC-07: Tables ─────────────────────────────────────────
+  async function loadTables() {
+    const res  = await fetch('/api/staff/tables');
+    const data = await res.json();
+    const grid = document.getElementById('table-grid');
+    if (!data.success) return;
+
+    grid.innerHTML = data.tables.map(t => `
+      <div class="table-card ${t.status.replace(' ','')}" onclick="openTableModal('${t.id}','${t.status}')">
+        <div class="t-id">${t.id}</div>
+        <div class="t-status">${t.status}</div>
+        <div style="font-size:0.72rem;color:#5c3a1e;margin-top:6px;">${t.assignedWaiter}</div>
+      </div>
+    `).join('');
+  }
+
+  function openTableModal(tableId, currentStatus) {
+    document.getElementById('modal-table-id').value = tableId;
+    document.getElementById('table-modal-title').textContent = `Update Table ${tableId} (${currentStatus})`;
+    document.getElementById('table-modal-result').textContent = '';
+    document.getElementById('table-modal').classList.add('open');
+  }
+  function closeTableModal() { document.getElementById('table-modal').classList.remove('open'); }
+
+  async function saveTableStatus() {
+    const tableId   = document.getElementById('modal-table-id').value;
+    const newStatus = document.getElementById('table-status-select').value;
+    const res  = await fetch(`/api/staff/tables/${tableId}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+    const data = await res.json();
+    document.getElementById('table-modal-result').innerHTML =
+      data.success
+        ? `<span style="color:#155724;">✓ ${tableId}: → ${newStatus}</span>`
+        : `<span style="color:#8b0000;">✗ ${data.message}</span>`;
+    if (data.success) { loadTables(); setTimeout(closeTableModal, 1200); }
+  }
+
+  // ── UC-08: Special Requests ───────────────────────────────
+  async function loadSpecialRequests() {
+    const res  = await fetch('/api/staff/special-requests');
+    const data = await res.json();
+    const el   = document.getElementById('special-list');
+    if (!data.success || data.orders.length === 0) {
+      el.innerHTML = '<div class="card"><p style="text-align:center;color:#5c3a1e;">No special requests.</p></div>'; return;
+    }
+    el.innerHTML = data.orders.map(o => `
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong>Order ${o.id}</strong>
+          <span class="badge ${o.specialRequestStatus === 'Fulfilled' ? 'badge-green' : o.specialRequestStatus === 'Unresolvable' ? 'badge-red' : 'badge-yellow'}">
+            ${o.specialRequestStatus || 'Pending'}
+          </span>
+        </div>
+        ${o.specialRequests ? `<p style="margin:8px 0;font-size:0.9rem;color:#5c3a1e;"><strong>General:</strong> ${o.specialRequests}</p>` : ''}
+        ${o.items.filter(i=>i.specialNote).map(i => `
+          <p style="font-size:0.88rem;color:#6b3f1f;">• ${i.name}: ${i.specialNote}</p>
+        `).join('')}
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="markRequest('${o.id}','Acknowledged')">Acknowledge</button>
+          <button class="btn-sm" onclick="markRequest('${o.id}','Fulfilled')">✓ Fulfilled</button>
+          <button class="btn-sm danger" onclick="markRequest('${o.id}','Unresolvable')">✗ Unresolvable</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function markRequest(orderId, status) {
+    await fetch(`/api/staff/orders/${orderId}/stage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    toast(`Marked as ${status}`);
+    loadSpecialRequests();
+  }
+
+  // ── Order stage update ────────────────────────────────────
+  async function updateStage() {
+    const orderId = document.getElementById('stage-order-id').value.trim().toUpperCase();
+    const status  = document.getElementById('stage-select').value;
+    if (!orderId) { toast('Enter an Order ID', true); return; }
+    const res  = await fetch(`/api/staff/orders/${orderId}/stage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    const el = document.getElementById('stage-result');
+    el.innerHTML = data.success
+      ? `<span style="color:#155724;">✓ Order ${orderId} → ${status}</span>`
+      : `<span style="color:#8b0000;">✗ ${data.message}</span>`;
+  }
+</script>
+</body>
+</html>
