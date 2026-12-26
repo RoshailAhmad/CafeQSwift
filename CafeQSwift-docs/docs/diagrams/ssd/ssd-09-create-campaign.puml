@@ -1,0 +1,18 @@
+@startuml
+!include ../theme.iuml
+title SSD-09: Create Discount / Coupon Campaign
+actor Admin as A
+participant ":System" as S
+A -> S : viewCampaigns()
+S --> A : existing campaigns
+A -> S : createCampaign(name, type, value,\ncouponCode, startDate, endDate)
+alt details are valid and the code is unique
+  S --> A : campaign published as Active
+else invalid value or duplicate code
+  S --> A : validation error
+end
+opt end a campaign early
+  A -> S : deactivateCampaign(campaignId)
+  S --> A : campaign is now Inactive
+end
+@enduml

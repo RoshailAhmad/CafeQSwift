@@ -1,0 +1,30 @@
+@startuml
+!include ../theme.iuml
+title SD-11: Receive Low-Stock Alert
+actor Admin as A
+boundary "admin.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":InventoryRepository" as IR
+A -> UI : open Inventory
+UI -> CTL : GET /api/admin/inventory
+CTL -> CTL : hasRole(session, "admin")
+CTL -> SVC : getAllInventory()
+SVC -> IR : findAll()
+IR --> SVC : inventory
+SVC -> SVC : alerts = items where stock <= threshold
+SVC --> CTL : inventory, alerts
+CTL --> UI : JSON
+UI --> A : stock table and low-stock banner
+opt restock
+  A -> UI : enter new stock, Restock
+  UI -> CTL : POST /api/admin/inventory/{itemId}/restock
+  CTL -> SVC : updateStock(itemId, newStock)
+  SVC -> IR : existsById(itemId)
+  SVC -> IR : updateStock(itemId, newStock)
+  SVC --> CTL : newStock
+  CTL --> UI : JSON
+  UI --> A : "Stock updated"
+end
+note over SVC, IR : stock drops in placeOrder(), see SD-01
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+!include ../theme.iuml
+skinparam ActivityBackgroundColor #F5E6D3
+skinparam ActivityBorderColor #6B3F1F
+skinparam ActivityDiamondBackgroundColor #FFF3C4
+skinparam ActivityDiamondBorderColor #6B3F1F
+skinparam SwimlaneBorderColor #A98A6D
+title End-to-end control flow of one order
+|Customer|
+start
+:Scan QR and pick table;
+if (Logged in?) then (no)
+  :Log in or sign up;
+else (yes)
+endif
+repeat
+:Choose items and confirm;
+|System|
+repeat while (All items available and in stock?) is (no) not (yes)
+:Save order as Pending
+Reduce stock
+Set table to Occupied
+Notify waiter;
+|Waiter|
+:Acknowledge order;
+:Update stage:
+Preparing, Ready, Served;
+|Customer|
+if (Use a coupon or points?) then (yes)
+  :Apply discount;
+else (no)
+endif
+:Pay;
+|System|
+:Mark order paid
+Add to session total
+Credit loyalty points;
+|Waiter|
+:Set table to Pending Payment,
+then Available;
+stop
+@enduml

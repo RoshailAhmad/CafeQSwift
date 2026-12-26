@@ -1,0 +1,40 @@
+@startuml
+!include ../theme.iuml
+title SD-04: Redeem Points / Apply Coupon
+actor Customer as A
+boundary "customer.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":OrderRepository" as OR
+participant ":CampaignRepository" as PR
+participant ":CustomerRepository" as CR
+A -> UI : Apply Coupon or Redeem Points
+UI -> CTL : POST /api/orders/{orderId}/discount
+CTL -> SVC : applyDiscount(orderId, couponCode, redeemPoints)
+SVC -> OR : findById(orderId)
+OR --> SVC : order
+note over SVC : rejects a missing or paid order,\nor one that already has a discount
+alt coupon code given
+  SVC -> PR : findByCouponCodeAndStatus(code, "Active")
+  PR --> SVC : campaign
+  alt found and not past endDate
+    SVC -> SVC : percentage or fixed discount
+    SVC -> OR : applyDiscount(orderId, discount, newTotal, "coupon")
+    SVC --> CTL : discountAmount, newTotal
+  else invalid or expired
+    SVC --> CTL : error
+  end
+else redeemPoints is true
+  SVC -> CR : findById(customerId)
+  CR --> SVC : customer
+  alt loyaltyPoints >= 50
+    SVC -> CR : save(customer: points deducted)
+    SVC -> OR : applyDiscount(orderId, discount, newTotal, "points")
+    SVC --> CTL : pointsUsed, newTotal, remainingPoints
+  else below the minimum
+    SVC --> CTL : error
+  end
+end
+CTL --> UI : JSON
+UI --> A : new total or error
+@enduml

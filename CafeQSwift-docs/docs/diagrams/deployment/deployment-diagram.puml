@@ -1,0 +1,50 @@
+@startuml
+!include ../theme.iuml
+skinparam componentStyle rectangle
+skinparam nodeBackgroundColor #FBF4EA
+skinparam nodeBorderColor #6B3F1F
+skinparam artifactBackgroundColor #F5E6D3
+skinparam artifactBorderColor #6B3F1F
+skinparam databaseBackgroundColor #F5E6D3
+skinparam databaseBorderColor #6B3F1F
+skinparam cloudBackgroundColor #FFFFFF
+skinparam cloudBorderColor #A98A6D
+skinparam nodesep 50
+skinparam ranksep 60
+title Deployment Diagram
+node "<<device>>\nCustomer phone" as phone {
+  node "<<execution environment>>\nWeb browser" as b1 {
+    artifact "Table-select.html\ncustomer.html" as a1
+  }
+}
+node "<<device>>\nWaiter phone or tablet" as wd {
+  node "<<execution environment>>\nWeb browser" as b2 {
+    artifact "staff.html" as a2
+  }
+}
+node "<<device>>\nAdmin computer" as ad {
+  node "<<execution environment>>\nWeb browser" as b3 {
+    artifact "admin.html\nQrcodes.html" as a3
+  }
+}
+node "<<device>>\nCafe host computer" as host {
+  node "<<execution environment>>\nJava 17 runtime" as jvm {
+    artifact "smartcafe-1.0.0.jar\n(HttpServer on port 3000)" as jar
+    artifact "public/" as pub
+    artifact "application.properties" as props
+  }
+  node "<<execution environment>>\nSQL Server Express" as sql {
+    database "smartcafe\n(10 tables)" as dbs
+  }
+}
+cloud "Internet" as net {
+  artifact "Google Fonts (all pages)\ncdnjs qrcodejs (Qrcodes.html)" as cdn
+}
+b1 --> host : HTTP :3000\nHTML, JSON
+b2 --> host : HTTP :3000\nHTML, JSON
+b3 --> host : HTTP :3000\nHTML, JSON
+jar ..> pub : serves
+jar ..> props : reads
+jar --> dbs : JDBC (mssql-jdbc)
+b3 ..> net : HTTPS
+@enduml

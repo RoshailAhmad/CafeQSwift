@@ -1,0 +1,20 @@
+@startuml
+!include ../theme.iuml
+title SSD-05: Set & Monitor Spending Limit
+actor Customer as A
+participant ":System" as S
+A -> S : setSpendingLimit(amount)
+S --> A : limit saved, session total reset to 0
+loop for each order paid in the session
+  A -> S : payOrder(orderId)
+  S --> A : payment confirmed
+  A -> S : viewBudgetStatus()
+  alt spent is 100% of the limit or more
+    S --> A : EXCEEDED alert
+  else spent is 80% of the limit or more
+    S --> A : WARNING alert
+  else below 80%
+    S --> A : amount spent and limit
+  end
+end
+@enduml

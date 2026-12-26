@@ -1,0 +1,14 @@
+@startuml
+!include ../theme.iuml
+title SSD-07: Manage Table Status
+actor Waiter as A
+participant ":System" as S
+A -> S : viewTables()
+S --> A : all tables with status and assigned waiter
+A -> S : updateTableStatus(tableId, newStatus)
+alt table is assigned to this waiter and transition is valid
+  S --> A : previous status and new status
+else not assigned or invalid transition
+  S --> A : error message, status unchanged
+end
+@enduml

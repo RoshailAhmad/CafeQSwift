@@ -1,0 +1,14 @@
+@startuml
+!include ../theme.iuml
+title SSD-11: Receive Low-Stock Alert
+actor Admin as A
+participant ":System" as S
+A -> S : viewInventory()
+S --> A : stock levels, thresholds, low-stock alerts
+opt an item is at or below its threshold
+  A -> S : restock(itemId, newStock)
+  S --> A : stock updated
+  A -> S : viewInventory()
+  S --> A : refreshed stock levels and alerts
+end
+@enduml

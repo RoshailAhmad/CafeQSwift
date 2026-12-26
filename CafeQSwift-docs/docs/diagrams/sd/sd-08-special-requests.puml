@@ -1,0 +1,38 @@
+@startuml
+!include ../theme.iuml
+title SD-08: Handle Special Requests
+actor Waiter as A
+boundary "staff.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":WaiterRepository" as WR
+participant ":TableFloorRepository" as TR
+participant ":OrderRepository" as OR
+participant ":OrderItemRepository" as OI
+A -> UI : open Special Requests
+UI -> CTL : GET /api/staff/special-requests
+CTL -> CTL : hasRole(session, "staff")
+CTL -> SVC : getOrdersWithSpecialRequests(waiterId)
+SVC -> WR : findById(waiterId)
+SVC -> TR : findAll()
+TR --> SVC : tables, filtered to this waiter
+loop each assigned table
+  SVC -> OR : findByTableIdAndPaidFalse(tableId)
+  OR --> SVC : unpaid orders
+  loop each order
+    SVC -> OI : findByOrderId(orderId)
+    SVC -> SVC : keep orders that have notes
+  end
+end
+SVC --> CTL : orders
+CTL --> UI : JSON
+UI --> A : request cards
+A -> UI : Acknowledge / Fulfilled / Unresolvable
+UI -> CTL : POST /api/staff/orders/{orderId}/stage
+CTL -> SVC : updateOrderStage(orderId, status)
+SVC -> OR : findById(orderId)
+SVC -> OR : updateStatus(orderId, status)
+SVC --> CTL : success
+CTL --> UI : JSON
+UI --> A : "Marked as ..."
+@enduml

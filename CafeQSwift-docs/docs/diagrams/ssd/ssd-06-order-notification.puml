@@ -1,0 +1,12 @@
+@startuml
+!include ../theme.iuml
+title SSD-06: Receive Order Notification
+actor Waiter as A
+participant ":System" as S
+loop every 10 seconds while the dashboard is open
+  A -> S : getNotifications()
+  S --> A : new orders (table, items, special requests, time)
+end
+A -> S : acknowledgeOrder(orderId)
+S --> A : order status is now Acknowledged
+@enduml

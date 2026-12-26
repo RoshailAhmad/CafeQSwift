@@ -1,0 +1,35 @@
+@startuml
+digraph G {
+graph [label=<<b>CafeService.checkSpendingLimit()</b><br/>V(G) = E - N + 2 = 15 - 12 + 2 = 5>, labelloc=t, fontname="Arial", fontsize=17, fontcolor="#3B1F0A", bgcolor="white", dpi=160, nodesep=0.45, ranksep=0.32]
+node [fontname="Arial", fontsize=12, color="#6B3F1F", fontcolor="#2B1A0E", style="filled,rounded", fillcolor="#F5E6D3", shape=box]
+edge [fontname="Arial", fontsize=11, color="#5C3A1E", arrowsize=0.7]
+n1 [label="1. Look up customer"]
+n2 [label="2. Customer missing?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n3 [label="3. Return \"Customer not found\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n4 [label="4. Add sessionTotal and limit to result"]
+n5 [label="5. Limit set and > 0?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n6 [label="6. pct = sessionTotal / limit × 100"]
+n7 [label="7. pct >= 100?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n8 [label="8. Add EXCEEDED alert"]
+n9 [label="9. pct >= 80?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n10 [label="10. Add WARNING alert"]
+n11 [label="11. Return result"]
+X [label="Exit", shape=oval, style=filled, fillcolor="#3B1F0A", fontcolor="white"]
+n1 -> n2
+n2 -> n3 [xlabel="", label=" yes "]
+n2 -> n4 [xlabel="", label=" no "]
+n4 -> n5
+n5 -> n6 [xlabel="", label=" yes "]
+n5 -> n11 [xlabel="", label=" no "]
+n6 -> n7
+n7 -> n8 [xlabel="", label=" yes "]
+n7 -> n9 [xlabel="", label=" no "]
+n8 -> n11
+n9 -> n10 [xlabel="", label=" yes "]
+n9 -> n11 [xlabel="", label=" no "]
+n10 -> n11
+n3 -> X
+n11 -> X
+{rank=same; n2; n3}
+}
+@enduml

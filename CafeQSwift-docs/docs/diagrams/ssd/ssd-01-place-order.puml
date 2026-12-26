@@ -1,0 +1,18 @@
+@startuml
+!include ../theme.iuml
+title SSD-01: Place Order via QR Code
+actor Customer as A
+participant ":System" as S
+A -> S : scanQR(tableId)
+S --> A : digital menu (available items, prices, allergens)
+loop until the cart is complete
+  A -> S : addItem(menuItemId, qty)
+  S --> A : updated cart and total
+end
+A -> S : confirmOrder(tableId, items, specialRequests)
+alt every item is available and in stock
+  S --> A : confirmation (orderId, total, waiter notified)
+else an item is unavailable or short on stock
+  S --> A : error message, no order created
+end
+@enduml

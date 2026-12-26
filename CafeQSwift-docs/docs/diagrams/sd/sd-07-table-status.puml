@@ -1,0 +1,36 @@
+@startuml
+!include ../theme.iuml
+title SD-07: Manage Table Status
+actor Waiter as A
+boundary "staff.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":TableFloorRepository" as TR
+participant ":WaiterRepository" as WR
+A -> UI : open Tables
+UI -> CTL : GET /api/staff/tables
+CTL -> CTL : hasRole(session, "staff")
+CTL -> SVC : getAllTableStatuses()
+SVC -> TR : findAll()
+TR --> SVC : tables
+loop each table
+  SVC -> WR : findById(assignedWaiter)
+end
+SVC --> CTL : tables
+CTL --> UI : JSON
+UI --> A : table grid
+A -> UI : choose new status
+UI -> CTL : POST /api/staff/tables/{tableId}/status
+CTL -> SVC : updateTableStatus(waiterId, tableId, newStatus)
+SVC -> TR : findById(tableId)
+TR --> SVC : table
+SVC -> SVC : check assignment and VALID_TRANSITIONS
+alt allowed
+  SVC -> TR : updateStatus(tableId, newStatus)
+  SVC --> CTL : previousStatus, newStatus
+else not assigned or invalid transition
+  SVC --> CTL : error
+end
+CTL --> UI : JSON
+UI --> A : result
+@enduml

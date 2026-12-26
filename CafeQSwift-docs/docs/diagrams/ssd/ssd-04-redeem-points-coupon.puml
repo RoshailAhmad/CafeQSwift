@@ -1,0 +1,21 @@
+@startuml
+!include ../theme.iuml
+title SSD-04: Redeem Points / Apply Coupon
+actor Customer as A
+participant ":System" as S
+alt customer has a coupon
+  A -> S : applyCoupon(orderId, couponCode)
+  alt coupon is active and not expired
+    S --> A : discount and new total
+  else invalid or expired
+    S --> A : error message, total unchanged
+  end
+else customer uses points
+  A -> S : redeemPoints(orderId)
+  alt balance is at least 50 points
+    S --> A : points used, discount, new total
+  else balance below 50 points
+    S --> A : minimum required and current balance
+  end
+end
+@enduml

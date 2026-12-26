@@ -1,0 +1,45 @@
+@startuml
+!include ../theme.iuml
+left to right direction
+skinparam usecaseBackgroundColor #F5E6D3
+skinparam usecaseBorderColor #6B3F1F
+skinparam rectangleBorderColor #6B3F1F
+skinparam rectangleBackgroundColor #FFFDF9
+skinparam nodesep 34
+skinparam ranksep 70
+title Use Case Diagram
+actor Customer as C
+actor Waiter as W
+actor Admin as M
+rectangle "Smart Cafe Management System" {
+  usecase "UC-01 Place Order\nvia QR Code" as U1
+  usecase "UC-02 Track Order Status" as U2
+  usecase "Pay Order" as PAY
+  usecase "UC-05 Set & Monitor\nSpending Limit" as U5
+  usecase "UC-06 Receive Order\nNotification" as U6
+  usecase "UC-07 Manage\nTable Status" as U7
+  usecase "UC-08 Handle\nSpecial Requests" as U8
+  usecase "UC-09 Create Discount /\nCoupon Campaign" as U9
+  usecase "UC-10 View Sales &\nRewards Analytics" as U10
+  usecase "UC-12 Manage Menu\n& Inventory" as U12
+  usecase "View Digital Menu" as VM
+  usecase "UC-03 Earn\nLoyalty Points" as U3
+  usecase "UC-04 Redeem Points /\nApply Coupon" as U4
+  usecase "UC-11 Receive\nLow-Stock Alert" as U11
+}
+C -- U1
+C -- U2
+C -- PAY
+C -- U5
+W -- U6
+W -- U7
+W -- U8
+M -- U9
+M -- U10
+M -- U12
+U1 ..> VM : <<include>>
+PAY ..> U3 : <<include>>
+PAY <.. U4 : <<extend>>
+U6 <. U8 : <<extend>>
+U12 <.. U11 : <<extend>>
+@enduml

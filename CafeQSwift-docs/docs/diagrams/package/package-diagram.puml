@@ -1,0 +1,56 @@
+@startuml
+!include ../theme.iuml
+skinparam packageStyle folder
+skinparam packageBackgroundColor #FBF4EA
+skinparam packageBorderColor #6B3F1F
+skinparam classBackgroundColor #F5E6D3
+skinparam classBorderColor #6B3F1F
+skinparam nodesep 40
+skinparam ranksep 45
+hide members
+hide circle
+title Package Diagram
+package "public (web pages)" as ui {
+  class "index, login, signup-role, signup,\nQrcodes, Table-select,\ncustomer, staff, admin" as p1
+}
+package "com.smartcafe" as root {
+  class SmartCafeApplication
+  package "controller" as controller { 
+    class CafeController 
+  }
+  package "web" as web { 
+    class JsonUtil 
+  }
+  package "service" as service { 
+    class CafeService 
+  }
+  package "repository" as repository {
+    abstract class JdbcRepositorySupport
+    class "User, Customer, Waiter,\nMenuItem, Inventory, Order,\nOrderItem, TableFloor, Campaign,\nLoyaltyHistory  (+ Repository)" as repos
+    repos -up-|> JdbcRepositorySupport
+  }
+  package "model" as model {
+    class "User, Customer, Waiter,\nMenuItem, Inventory, Order,\nOrderItem, TableFloor, Campaign,\nLoyaltyHistory" as models
+  }
+  package "db" as db { 
+    class Database 
+  }
+  package "config" as config { 
+    class AppConfig 
+  }
+}
+ui ..> controller : HTTP / JSON
+SmartCafeApplication .right.> controller : <<import>>
+SmartCafeApplication ..> service : <<import>>
+SmartCafeApplication ..> repository : <<import>>
+SmartCafeApplication ..> db : <<import>>
+SmartCafeApplication ..> config : <<import>>
+controller ..> service : <<import>>
+controller ..> web : <<import>>
+controller ..> model : <<import>>
+service ..> repository : <<import>>
+service ..> model : <<import>>
+repository ..> model : <<import>>
+repository ..> db : <<import>>
+db ..> config : <<import>>
+@enduml

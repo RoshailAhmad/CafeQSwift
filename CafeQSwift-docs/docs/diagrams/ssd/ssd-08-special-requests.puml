@@ -1,0 +1,16 @@
+@startuml
+!include ../theme.iuml
+title SSD-08: Handle Special Requests
+actor Waiter as A
+participant ":System" as S
+A -> S : viewSpecialRequests()
+S --> A : unpaid orders with notes on the waiter's tables
+A -> S : markRequest(orderId, Acknowledged)
+S --> A : status saved
+alt kitchen can fulfil the request
+  A -> S : markRequest(orderId, Fulfilled)
+else request cannot be met
+  A -> S : markRequest(orderId, Unresolvable)
+end
+S --> A : status saved
+@enduml

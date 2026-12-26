@@ -1,0 +1,30 @@
+@startuml
+!include ../theme.iuml
+title SD-09: Create Discount / Coupon Campaign
+actor Admin as A
+boundary "admin.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":CampaignRepository" as PR
+participant ":WaiterRepository" as WR
+A -> UI : fill in campaign form
+UI -> CTL : POST /api/admin/campaigns
+CTL -> CTL : hasRole(session, "admin")
+CTL -> SVC : createCampaign(body)
+SVC -> SVC : validate fields, type and percentage
+SVC -> PR : existsByCouponCode(couponCode)
+PR --> SVC : true / false
+alt valid and unique
+  SVC -> PR : save(campaign: Active)
+  SVC -> WR : findAll()
+  WR --> SVC : waiters
+  loop each waiter
+    SVC -> SVC : add NEW_CAMPAIGN to waiterNotifications
+  end
+  SVC --> CTL : campaign
+else invalid or duplicate
+  SVC --> CTL : error
+end
+CTL --> UI : JSON
+UI --> A : published or error
+@enduml

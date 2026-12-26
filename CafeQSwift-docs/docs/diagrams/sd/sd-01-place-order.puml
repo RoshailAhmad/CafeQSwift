@@ -1,0 +1,54 @@
+@startuml
+!include ../theme.iuml
+title SD-01: Place Order via QR Code
+actor Customer as A
+boundary "customer.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":TableFloorRepository" as TR
+participant ":CustomerRepository" as CR
+participant ":MenuItemRepository" as MR
+participant ":InventoryRepository" as IR
+participant ":OrderRepository" as OR
+participant ":OrderItemRepository" as OI
+participant ":WaiterRepository" as WR
+A -> UI : scan QR, pick table
+UI -> CTL : GET /api/menu/{tableId}
+CTL -> SVC : scanQRAndLoadMenu(tableId)
+SVC -> TR : findById(tableId)
+TR --> SVC : table
+SVC -> MR : findByAvailableTrue()
+MR --> SVC : menu items
+SVC --> CTL : table and menu
+CTL --> UI : JSON
+UI --> A : show menu
+A -> UI : fill cart, Confirm Order
+UI -> CTL : POST /api/orders
+CTL -> SVC : placeOrder(tableId, customerId,\nitems, specialRequests)
+SVC -> TR : findById(tableId)
+SVC -> CR : findById(customerId)
+loop each cart item
+  SVC -> MR : findById(menuItemId)
+  SVC -> IR : findById(menuItemId)
+  break unavailable or stock < qty
+    SVC --> CTL : error
+    CTL --> UI : JSON
+    UI --> A : show error
+  end
+end
+SVC -> SVC : generateOrderId()
+SVC -> OR : save(order: Pending)
+loop each order item
+  SVC -> OI : save(item)
+  SVC -> IR : decrementStock(menuItemId, qty)
+end
+SVC -> TR : updateStatus(tableId, "Occupied")
+SVC -> WR : findByTableId(tableId)
+WR --> SVC : waiter
+opt a waiter is assigned
+  SVC -> SVC : add NEW_ORDER to waiterNotifications
+end
+SVC --> CTL : order, waiterNotified
+CTL --> UI : JSON
+UI --> A : order confirmation
+@enduml

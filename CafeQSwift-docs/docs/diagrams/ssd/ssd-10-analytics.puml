@@ -1,0 +1,8 @@
+@startuml
+!include ../theme.iuml
+title SSD-10: View Sales & Rewards Analytics
+actor Admin as A
+participant ":System" as S
+A -> S : viewAnalytics()
+S --> A : revenue, paid orders, top-selling item,\nloyalty members, points issued, active campaigns
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+!include ../theme.iuml
+title SD-03: Earn Loyalty Points
+actor Customer as A
+boundary "customer.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":OrderRepository" as OR
+participant ":CustomerRepository" as CR
+participant ":LoyaltyHistoryRepository" as LR
+A -> UI : Pay & Earn Points
+UI -> CTL : POST /api/orders/{orderId}/pay
+CTL -> SVC : markOrderPaid(orderId)
+SVC -> OR : findById(orderId)
+break order missing or already paid
+  SVC --> CTL : error
+  CTL --> UI : JSON
+  UI --> A : show error
+end
+SVC -> OR : markPaid(orderId)
+SVC -> CR : findById(customerId)
+SVC -> CR : save(customer: sessionTotal + total)
+SVC --> CTL : paid order
+CTL -> SVC : earnLoyaltyPoints(orderId)
+SVC -> OR : findById(orderId)
+SVC -> CR : findById(customerId)
+SVC -> SVC : points = max(1, floor(total / 10))
+SVC -> CR : save(customer: new balance)
+SVC -> OR : save(order: pointsCredited = true)
+SVC -> LR : save(history)
+SVC --> CTL : pointsEarned, newBalance
+CTL --> UI : JSON
+UI --> A : points earned
+@enduml

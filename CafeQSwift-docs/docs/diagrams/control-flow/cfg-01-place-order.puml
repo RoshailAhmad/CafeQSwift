@@ -1,0 +1,69 @@
+@startuml
+digraph G {
+graph [label=<<b>CafeService.placeOrder()</b><br/>V(G) = E - N + 2 = 33 - 26 + 2 = 9>, labelloc=t, fontname="Arial", fontsize=17, fontcolor="#3B1F0A", bgcolor="white", dpi=160, nodesep=0.45, ranksep=0.32]
+node [fontname="Arial", fontsize=12, color="#6B3F1F", fontcolor="#2B1A0E", style="filled,rounded", fillcolor="#F5E6D3", shape=box]
+edge [fontname="Arial", fontsize=11, color="#5C3A1E", arrowsize=0.7]
+n1 [label="1. Look up table"]
+n2 [label="2. Table missing?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n3 [label="3. Return \"Invalid table\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n4 [label="4. Look up customer"]
+n5 [label="5. Customer missing?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n6 [label="6. Return \"Customer not found\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n7 [label="7. items = [ ], subtotal = 0"]
+n8 [label="8. More cart items?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n9 [label="9. Look up menu item"]
+n10 [label="10. Missing or unavailable?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n11 [label="11. Return \"unavailable\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n12 [label="12. Look up inventory"]
+n13 [label="13. Stock < qty?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n14 [label="14. Return \"Insufficient stock\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n15 [label="15. Add OrderItem, update subtotal"]
+n16 [label="16. Create Order, status Pending, save"]
+n17 [label="17. More order items?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n18 [label="18. Save item, decrement stock"]
+n19 [label="19. Table = Occupied, look up waiter"]
+n20 [label="20. Waiter assigned?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n21 [label="21. Create NEW_ORDER notification"]
+n22 [label="22. More items to list?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n23 [label="23. Add item to notification"]
+n24 [label="24. Queue notification for waiter"]
+n25 [label="25. Return order and waiter name"]
+X [label="Exit", shape=oval, style=filled, fillcolor="#3B1F0A", fontcolor="white"]
+n1 -> n2
+n2 -> n3 [xlabel="", label=" yes "]
+n2 -> n4 [xlabel="", label=" no "]
+n4 -> n5
+n5 -> n6 [xlabel="", label=" yes "]
+n5 -> n7 [xlabel="", label=" no "]
+n7 -> n8
+n8 -> n9 [xlabel="", label=" yes "]
+n8 -> n16 [xlabel="", label=" no "]
+n9 -> n10
+n10 -> n11 [xlabel="", label=" yes "]
+n10 -> n12 [xlabel="", label=" no "]
+n12 -> n13
+n13 -> n14 [xlabel="", label=" yes "]
+n13 -> n15 [xlabel="", label=" no "]
+n15 -> n8
+n16 -> n17
+n17 -> n18 [xlabel="", label=" yes "]
+n18 -> n17
+n17 -> n19 [xlabel="", label=" no "]
+n19 -> n20
+n20 -> n21 [xlabel="", label=" yes "]
+n20 -> n25 [xlabel="", label=" no "]
+n21 -> n22
+n22 -> n23 [xlabel="", label=" yes "]
+n23 -> n22
+n22 -> n24 [xlabel="", label=" no "]
+n24 -> n25
+n3 -> X
+n6 -> X
+n11 -> X
+n14 -> X
+n25 -> X
+{rank=same; n2; n3}
+{rank=same; n5; n6}
+{rank=same; n13; n14}
+}
+@enduml

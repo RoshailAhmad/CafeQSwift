@@ -1,0 +1,27 @@
+@startuml
+!include ../theme.iuml
+title SD-02: Track Order Status
+actor Customer as A
+boundary "customer.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":OrderRepository" as OR
+participant ":OrderItemRepository" as OI
+A -> UI : enter or pick order ID
+UI -> CTL : GET /api/orders/{orderId}/track
+CTL -> CTL : isLoggedIn(session)
+CTL -> SVC : trackOrder(orderId)
+SVC -> OR : findById(orderId)
+alt order not found
+  OR --> SVC : empty
+  SVC --> CTL : error("Order not found")
+else order found
+  OR --> SVC : order
+  SVC -> OI : findByOrderId(orderId)
+  OI --> SVC : items
+  SVC -> SVC : stages.indexOf(status)
+  SVC --> CTL : status, currentStageIndex, stages, items
+end
+CTL --> UI : JSON
+UI --> A : status timeline or error
+@enduml

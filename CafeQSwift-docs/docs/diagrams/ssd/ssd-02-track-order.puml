@@ -1,0 +1,14 @@
+@startuml
+!include ../theme.iuml
+title SSD-02: Track Order Status
+actor Customer as A
+participant ":System" as S
+A -> S : viewMyOrders()
+S --> A : own orders with their status
+A -> S : trackOrder(orderId)
+alt order exists
+  S --> A : timeline: Pending, Acknowledged,\nPreparing, Ready, Served
+else order not found
+  S --> A : "Order not found"
+end
+@enduml

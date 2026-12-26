@@ -1,0 +1,14 @@
+@startuml
+!include ../theme.iuml
+title SSD-03: Earn Loyalty Points
+actor Customer as A
+participant ":System" as S
+A -> S : payOrder(orderId)
+alt order is unpaid
+  S --> A : payment confirmed, points earned, new balance
+else already paid or not found
+  S --> A : error message, no points awarded
+end
+A -> S : viewLoyalty()
+S --> A : points balance and history
+@enduml

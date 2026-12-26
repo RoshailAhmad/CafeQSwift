@@ -1,0 +1,26 @@
+@startuml
+!include ../theme.iuml
+title SD-06: Receive Order Notification
+actor Waiter as A
+boundary "staff.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":OrderRepository" as OR
+loop every 10 seconds
+  UI -> CTL : GET /api/staff/notifications
+  CTL -> CTL : hasRole(session, "staff")
+  CTL -> SVC : getWaiterNotifications(waiterId)
+  SVC -> SVC : read waiterNotifications
+  SVC --> CTL : notifications
+  CTL --> UI : JSON
+  UI --> A : new orders and badge count
+end
+A -> UI : Acknowledge
+UI -> CTL : POST /api/staff/orders/{orderId}/acknowledge
+CTL -> SVC : acknowledgeOrder(waiterId, orderId)
+SVC -> SVC : mark notification acknowledged
+SVC -> OR : updateStatus(orderId, "Acknowledged")
+SVC --> CTL : success
+CTL --> UI : JSON
+UI --> A : "Order acknowledged!"
+@enduml

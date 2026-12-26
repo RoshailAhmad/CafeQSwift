@@ -1,0 +1,27 @@
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 160
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundCorner 6
+skinparam ArrowColor #5C3A1E
+skinparam ArrowFontColor #2B1A0E
+skinparam TitleFontSize 17
+skinparam TitleFontColor #3B1F0A
+skinparam ActorBorderColor #6B3F1F
+skinparam ActorBackgroundColor #F5E6D3
+skinparam NoteBackgroundColor #FFF9E8
+skinparam NoteBorderColor #C9A66B
+skinparam sequence {
+  ParticipantBackgroundColor #F5E6D3
+  ParticipantBorderColor #6B3F1F
+  DatabaseBackgroundColor #F5E6D3
+  DatabaseBorderColor #6B3F1F
+  BoundaryBackgroundColor #F5E6D3
+  BoundaryBorderColor #6B3F1F
+  LifeLineBorderColor #A98A6D
+  LifeLineBackgroundColor #FFFFFF
+  GroupBorderColor #A98A6D
+  GroupBackgroundColor #F5E6D3
+  ReferenceBorderColor #6B3F1F
+}

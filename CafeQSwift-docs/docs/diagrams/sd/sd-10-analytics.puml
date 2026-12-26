@@ -1,0 +1,33 @@
+@startuml
+!include ../theme.iuml
+title SD-10: View Sales & Rewards Analytics
+actor Admin as A
+boundary "admin.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":OrderRepository" as OR
+participant ":OrderItemRepository" as OI
+participant ":LoyaltyHistoryRepository" as LR
+participant ":CustomerRepository" as CR
+participant ":CampaignRepository" as PR
+A -> UI : open Analytics
+UI -> CTL : GET /api/admin/analytics
+CTL -> CTL : hasRole(session, "admin")
+CTL -> SVC : getSalesAnalytics()
+SVC -> OR : findAll()
+OR --> SVC : orders, filtered to paid
+SVC -> SVC : sum revenue, count orders
+loop each paid order
+  SVC -> OI : findByOrderId(orderId)
+  OI --> SVC : items, tallied by name
+end
+SVC -> LR : sumAllPoints()
+LR --> SVC : points issued
+SVC -> CR : count()
+CR --> SVC : members
+SVC -> PR : findAll()
+PR --> SVC : campaigns, counted if Active
+SVC --> CTL : summary
+CTL --> UI : JSON
+UI --> A : summary cards
+@enduml

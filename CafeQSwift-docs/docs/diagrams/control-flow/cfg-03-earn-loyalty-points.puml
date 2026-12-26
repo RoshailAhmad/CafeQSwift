@@ -1,0 +1,40 @@
+@startuml
+digraph G {
+graph [label=<<b>CafeService.earnLoyaltyPoints()</b><br/>V(G) = E - N + 2 = 16 - 13 + 2 = 5>, labelloc=t, fontname="Arial", fontsize=17, fontcolor="#3B1F0A", bgcolor="white", dpi=160, nodesep=0.45, ranksep=0.32]
+node [fontname="Arial", fontsize=12, color="#6B3F1F", fontcolor="#2B1A0E", style="filled,rounded", fillcolor="#F5E6D3", shape=box]
+edge [fontname="Arial", fontsize=11, color="#5C3A1E", arrowsize=0.7]
+n1 [label="1. Look up order"]
+n2 [label="2. Order missing?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n3 [label="3. Return \"Order not found\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n4 [label="4. Not paid?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n5 [label="5. Return \"Payment must be\ncompleted first\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n6 [label="6. Points already credited?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n7 [label="7. Return \"Points already credited\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n8 [label="8. Look up customer"]
+n9 [label="9. Customer missing?", shape=diamond, style=filled, fillcolor="#FFF3C4", margin="0.02,0.02"]
+n10 [label="10. Return \"Customer not found\"", fillcolor="#F6D5D0", color="#A33A2C"]
+n11 [label="11. points = max(1, floor(total / 10))\nSave balance, order flag, history"]
+n12 [label="12. Return points and new balance"]
+X [label="Exit", shape=oval, style=filled, fillcolor="#3B1F0A", fontcolor="white"]
+n1 -> n2
+n2 -> n3 [xlabel="", label=" yes "]
+n2 -> n4 [xlabel="", label=" no "]
+n4 -> n5 [xlabel="", label=" yes "]
+n4 -> n6 [xlabel="", label=" no "]
+n6 -> n7 [xlabel="", label=" yes "]
+n6 -> n8 [xlabel="", label=" no "]
+n8 -> n9
+n9 -> n10 [xlabel="", label=" yes "]
+n9 -> n11 [xlabel="", label=" no "]
+n11 -> n12
+n3 -> X
+n5 -> X
+n7 -> X
+n10 -> X
+n12 -> X
+{rank=same; n2; n3}
+{rank=same; n4; n5}
+{rank=same; n6; n7}
+{rank=same; n9; n10}
+}
+@enduml

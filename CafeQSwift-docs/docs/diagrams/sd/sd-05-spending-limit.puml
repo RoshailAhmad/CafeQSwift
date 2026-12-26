@@ -1,0 +1,32 @@
+@startuml
+!include ../theme.iuml
+title SD-05: Set & Monitor Spending Limit
+actor Customer as A
+boundary "customer.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":CustomerRepository" as CR
+A -> UI : enter limit, Save Limit
+UI -> CTL : POST /api/customer/spending-limit
+CTL -> SVC : setSpendingLimit(customerId, limit)
+SVC -> CR : findById(customerId)
+CR --> SVC : customer
+SVC -> CR : save(customer: limit, sessionTotal = 0)
+SVC --> CTL : success
+CTL --> UI : JSON
+UI -> CTL : GET /api/customer/spending-limit
+CTL -> SVC : checkSpendingLimit(customerId)
+SVC -> CR : findById(customerId)
+CR --> SVC : customer
+SVC -> SVC : pct = sessionTotal / limit * 100
+alt pct >= 100
+  SVC --> CTL : alert EXCEEDED
+else pct >= 80
+  SVC --> CTL : alert WARNING
+else below 80%
+  SVC --> CTL : sessionTotal, limit
+end
+CTL --> UI : JSON
+UI --> A : budget status
+note over SVC, CR : sessionTotal grows in markOrderPaid(), see SD-03
+@enduml

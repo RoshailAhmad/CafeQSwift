@@ -1,0 +1,15 @@
+@startuml
+!include ../theme.iuml
+title SSD-12: Manage Menu & Inventory
+actor Admin as A
+participant ":System" as S
+A -> S : viewMenu()
+S --> A : items with price, category, stock, availability
+alt add an item
+  A -> S : addMenuItem(name, price, category,\nallergens, initialStock)
+  S --> A : new item, or a validation error
+else change availability
+  A -> S : activateItem(itemId) / deactivateItem(itemId)
+  S --> A : availability updated
+end
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+!include ../theme.iuml
+title SD-12: Manage Menu & Inventory
+actor Admin as A
+boundary "admin.html" as UI
+participant ":CafeController" as CTL
+participant ":CafeService" as SVC
+participant ":MenuItemRepository" as MR
+participant ":InventoryRepository" as IR
+A -> UI : open Menu
+UI -> CTL : GET /api/admin/menu
+CTL -> CTL : hasRole(session, "admin")
+CTL -> SVC : getFullMenu()
+SVC -> MR : findAll()
+loop each item
+  SVC -> IR : findById(itemId)
+end
+SVC --> CTL : items with stock
+CTL --> UI : JSON
+UI --> A : menu table
+alt add an item
+  A -> UI : fill in item form
+  UI -> CTL : POST /api/admin/menu
+  CTL -> SVC : addMenuItem(body)
+  SVC -> SVC : validate name and price
+  SVC -> MR : save(item)
+  SVC -> IR : save(inventory)
+else activate an item
+  A -> UI : Activate
+  UI -> CTL : PUT /api/admin/menu/{itemId}
+  CTL -> SVC : updateMenuItem(itemId, updates)
+  SVC -> MR : findById(itemId)
+  SVC -> MR : save(item)
+else deactivate an item
+  A -> UI : Deactivate
+  UI -> CTL : DELETE /api/admin/menu/{itemId}
+  CTL -> SVC : deactivateMenuItem(itemId)
+  SVC -> MR : findById(itemId)
+  SVC -> MR : save(item: available = false)
+end
+SVC --> CTL : result
+CTL --> UI : JSON
+UI --> A : refreshed menu
+@enduml
