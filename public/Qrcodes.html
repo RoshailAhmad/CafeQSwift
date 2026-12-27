@@ -1,64 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code — Smart Café</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/food/bear.webp">
+<link rel="stylesheet" href="theme.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<title>Table codes: CafeQSwift</title>
+<style>
+.bar { padding: 14px clamp(16px, 4vw, 48px); display: flex; align-items: center; gap: 12px; } main { max-width: 1200px; margin: auto; padding: 20px clamp(16px, 4vw, 48px) 70px; } h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+form { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 22px 0 10px; } form .field { flex: 1 1 280px; max-width: 420px; }
+.codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 62px 22px; margin-top: 64px; } .code { background: var(--pink); border-radius: 34px; padding: 22px; text-align: center; position: relative; break-inside: avoid; } .code:nth-child(3n+2) { background: var(--caramel); } .code:nth-child(3n) { background: var(--sage); } .code .q { background: #fff; border-radius: 22px; padding: 16px; } .code svg { width: 100%; height: auto; display: block; } .code h2 { font-size: 2rem; margin: 14px 0 2px; } .code > img { position: absolute; width: 86px; top: -56px; right: 20px; } .code p { font-weight: 700; }
+@media print { .bar, .no { display: none !important; } body { background: #fff; } main { padding: 0; } .codes { grid-template-columns: repeat(3, 1fr); gap: 50px 14px; margin-top: 50px; } .code { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
 </head>
 <body>
-
-<nav class="navbar">
-    <a class="logo" href="index.html">SmartCafe</a>
-    <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-    </ul>
-</nav>
-
-<div style="min-height:100vh;background-image:url('image1.webp');background-size:cover;padding:100px 40px 60px;">
-    <div class="card" style="max-width:500px;margin:0 auto;text-align:center;">
-
-        <h2 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:8px;font-size:2rem;">
-            📱 Scan to Order
-        </h2>
-        <p style="color:#5c3a1e;margin-bottom:28px;font-size:0.95rem;">
-            Scan this QR code with your phone to view our menu and place your order!
-        </p>
-
-        <div style="display:inline-block;background:white;padding:28px;border-radius:20px;box-shadow:0 4px 24px rgba(59,31,10,0.2);">
-            <div id="main-qr"></div>
-            <p style="font-family:'Playfair Display',serif;font-size:1.3rem;color:#6b3f1f;margin-top:16px;font-weight:700;">☕ Smart Café</p>
-            <p style="font-size:0.8rem;color:#5c3a1e;margin-top:4px;">Scan to view menu & order</p>
-        </div>
-
-        <button class="btn" style="width:auto;padding:14px 40px;display:inline-block;margin-top:24px;" onclick="window.print()">
-            🖨️ Print QR Code
-        </button>
-    </div>
-</div>
-
-<style>
-    @media print {
-        .navbar, button { display: none !important; }
-        body { background: white !important; }
-        .card { box-shadow: none !important; }
-    }
-</style>
-
-<script>
-    // ⚠ YOUR PC's IP ADDRESS — change this if your IP changes
-    const SERVER_IP = '192.168.18.32';
-    const qrUrl = `http://${SERVER_IP}:3000/table-select.html`;
-
-    new QRCode(document.getElementById('main-qr'), {
-        text: qrUrl,
-        width: 220,
-        height: 220,
-        colorDark: '#3b1f0a',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.H
-    });
+<header class="bar" id="bar"></header>
+<main><div class="no"><h1>One code for every table</h1><p class="muted" style="margin-top:10px;max-width:60ch">Print these and put them out. Scanning one opens the menu with that table already picked.</p>
+<form id="f"><label class="field"><span>Address phones should open</span><input id="base" inputmode="url" spellcheck="false"></label><button class="btn plain">Update codes</button><button class="btn" type="button" id="print">Print all 12</button></form><p class="note" id="warn"></p></div><div class="codes" id="codes"></div></main>
+<script src="js/vendor/qrcode.js"></script>
+<script type="module">
+import { $, logo } from './js/ui.js';
+$('#bar').innerHTML = logo();
+// Phones can't open "localhost", so remember the computer's network address once it is typed in.
+const local = /^(localhost|127\.|\[?::1)/.test(location.hostname); let saved = null; try { saved = localStorage.getItem('qrBase'); } catch { /* private mode */ }
+$('#base').value = local ? saved || 'http://192.168.18.32:3000' : location.origin;
+function draw() {
+  const base = $('#base').value.trim().replace(/\/+$/, ''); try { localStorage.setItem('qrBase', base); } catch { /* private mode */ }
+  $('#warn').textContent = /localhost|127\.0/.test(base) ? "Phones can't open localhost. Use this computer's network address." : local ? "Check that this matches this computer's current IP address, and that phones are on the same Wi-Fi." : ''; $('#warn').className = 'note' + (/localhost|127\.0/.test(base) ? ' bad' : '');
+  $('#codes').innerHTML = Array.from({ length: 12 }, (_, i) => { const q = qrcode(0, 'M'); q.addData(base + '/Table-select.html?table=T' + (i + 1)); q.make(); return '<div class="code"><img src="img/food/bear.webp" alt=""><div class="q">' + q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) + '</div><h2>Table ' + (i + 1) + '</h2><p>Scan to order</p></div>'; }).join('');
+}
+draw(); $('#f').onsubmit = e => { e.preventDefault(); draw(); }; $('#print').onclick = () => print();
 </script>
 </body>
 </html>

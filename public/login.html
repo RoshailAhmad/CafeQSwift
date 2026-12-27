@@ -1,91 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — Smart Café</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/food/bear.webp">
+<link rel="stylesheet" href="theme.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<title>Sign in: CafeQSwift</title>
+<style>
+body { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; background: var(--pink); }
+.bar { padding: 16px clamp(16px, 4vw, 48px); } .mid { display: grid; place-items: center; padding: 90px 16px 48px; } .box { position: relative; width: min(440px, 100%); border-radius: 34px; padding: 34px clamp(20px, 5vw, 36px) 30px; box-shadow: 0 10px 0 #e798a9, 0 50px 70px -40px rgba(120, 40, 60, .8); }
+.box > svg { position: absolute; width: 148px; left: 50%; top: -113px; margin-left: -74px; z-index: -1; } .box > svg .paws { transition: transform .4s var(--spring); } .box > svg .eyes { transition: transform .15s; } .hide .paws { transform: translateY(-68px); } .mid { isolation: isolate; }
+.box h1 { font-size: 2.1rem; text-align: center; } .box form { margin-top: 22px; } .bean { position: fixed; z-index: -2; opacity: .9; pointer-events: none; }
+</style>
 </head>
 <body>
-<nav class="navbar">
-    <a class="logo" href="index.html">SmartCafe</a>
-    <ul class="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="login.html" class="btn-nav outline">Login</a></li>
-        <li><a href="signup-role.html" class="btn-nav">Signup</a></li>
-    </ul>
-</nav>
-
-<div class="page-center">
-    <div class="card">
-        <div id="qr-banner" style="display:none;background:rgba(107,63,31,0.1);border-radius:10px;padding:12px 16px;margin-bottom:20px;text-align:center;">
-            <p style="color:#3b1f0a;font-size:0.88rem;">
-                📱 You scanned the QR code for <strong id="qr-table-name"></strong>!<br>
-                Login or signup to place your order.
-            </p>
-        </div>
-
-        <h2>Login</h2>
-        <div class="dash-form">
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="email" placeholder="you@example.com">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="password" placeholder="••••••••">
-            </div>
-        </div>
-        <button class="btn" onclick="doLogin()">Login</button>
-        <p class="small-link">Don't have an account? <a href="#" onclick="goSignup()">Signup</a></p>
-        <p id="err-msg" style="color:#8b0000;text-align:center;margin-top:12px;font-size:0.85rem;"></p>
-        <div style="margin-top:24px;padding:14px;background:rgba(107,63,31,0.08);border-radius:8px;font-size:0.78rem;color:#5c3a1e;">
-            <strong>Demo Accounts:</strong><br>
-            Customer: ali@cafe.com / password123<br>
-            Staff: usman@cafe.com / password123<br>
-            Admin: admin@cafe.com / admin123
-        </div>
-    </div>
-</div>
-
-<script>
-    const params = new URLSearchParams(location.search);
-    const tableFromQR = params.get('table');
-
-    if (tableFromQR) {
-        sessionStorage.setItem('scannedTable', tableFromQR);
-        document.getElementById('qr-banner').style.display = 'block';
-        document.getElementById('qr-table-name').textContent = 'Table ' + tableFromQR.replace('T','');
-    }
-
-    function goSignup() {
-        location.href = tableFromQR ? 'signup-role.html?table=' + tableFromQR : 'signup-role.html';
-    }
-
-    async function doLogin() {
-        const email    = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-        const errEl    = document.getElementById('err-msg');
-        errEl.textContent = '';
-        if (!email || !password) { errEl.textContent = 'Please fill in all fields.'; return; }
-
-        const res  = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (!data.success) { errEl.textContent = data.error; return; }
-
-        if (data.role === 'customer') {
-            location.href = tableFromQR ? 'customer.html?table=' + tableFromQR : 'customer.html';
-        } else if (data.role === 'staff') {
-            location.href = 'staff.html';
-        } else {
-            location.href = 'admin.html';
-        }
-    }
-    document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+<header class="bar" id="bar"></header>
+<div class="mid"><div class="card box" id="box"><h1>Welcome back</h1>
+  <p id="qr" class="tag sage" style="margin:12px auto 0;width:max-content;display:flex" hidden></p>
+  <form class="stack" id="form"><label class="field"><span>Email</span><input type="email" id="email" autocomplete="email" placeholder="you@example.com" required></label><label class="field"><span>Password</span><input type="password" id="password" autocomplete="current-password" required></label><p class="note bad" id="err" role="alert"></p><button class="btn wide">Sign in</button></form>
+  <p style="text-align:center;margin-top:20px">New here? <a class="strong" href="signup-role.html">Create an account</a></p>
+  <div style="margin-top:20px;border-top:2px dashed var(--line);padding-top:16px"><p class="small muted">Demo accounts. Tap one to fill it in.</p><style>#demo .pill{background:var(--vanilla);box-shadow:none}</style><div class="row wrap" style="gap:8px;margin-top:8px" id="demo"><button class="pill text" type="button" data-e="ali@cafe.com" data-p="password123">Customer</button><button class="pill text" type="button" data-e="usman@cafe.com" data-p="password123">Waiter</button><button class="pill text" type="button" data-e="admin@cafe.com" data-p="admin123">Admin</button></div></div>
+</div></div>
+<script type="module">
+import { $, api, bearFace, logo, homeFor, scannedTable } from './js/ui.js';
+import { peek } from './js/auth.js';
+$('#bar').innerHTML = logo(); peek($('#box'));
+const table = scannedTable(); if (table) { $('#qr').hidden = false; $('#qr').textContent = 'You are at Table ' + table.slice(1); }
+$('#demo').onclick = e => { const b = e.target.closest('button'); if (b) { $('#email').value = b.dataset.e; $('#password').value = b.dataset.p; $('#err').textContent = ''; } };
+$('#form').onsubmit = async e => {
+  e.preventDefault(); $('#err').textContent = '';
+  const d = await api('/api/login', { email: $('#email').value.trim(), password: $('#password').value });
+  if (!d.success) { $('#err').textContent = d.message; return; }
+  location.href = homeFor(d.role);
+};
 </script>
 </body>
 </html>

@@ -1,124 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Select Your Table — Smart Café</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/food/bear.webp">
+<link rel="stylesheet" href="theme.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<title>Pick your table: CafeQSwift</title>
+<style>
+body { height: 100vh; height: 100svh; display: grid; grid-template-rows: auto auto 1fr auto; background: var(--vanilla); overflow: hidden; } .bar { background: var(--pink); padding: 12px clamp(16px, 4vw, 40px); display: flex; } h1 { text-align: center; font-size: clamp(1.9rem, 4.4vw, 3.2rem); padding: 20px 16px 4px; } h1 + p { text-align: center; } .room { min-height: 0; } .pin b { min-width: 42px; height: 42px; font-size: 1.15rem; }
+.go { padding: 14px 16px max(18px, env(safe-area-inset-bottom)); display: grid; justify-items: center; } .go .btn { min-width: min(340px, 100%); min-height: 58px; font: 400 1.2rem 'Titan One'; }
+</style>
 </head>
 <body>
-
-<nav class="navbar">
-    <a class="logo" href="index.html">☕ CAFÉ</a>
-</nav>
-
-<div class="page-center">
-    <div class="card" style="max-width:420px;text-align:center;">
-
-        <div style="font-size:3rem;margin-bottom:12px;">☕</div>
-        <h2 style="margin-bottom:8px;">Welcome to Smart Café!</h2>
-        <p style="color:#5c3a1e;font-size:0.92rem;margin-bottom:28px;">
-            Please select your table number to get started.
-        </p>
-
-        <!-- Table buttons -->
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px;">
-            <button class="table-btn" onclick="selectTable('T1')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">1</span>
-                <span class="table-label">Table 1</span>
-            </button>
-            <button class="table-btn" onclick="selectTable('T2')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">2</span>
-                <span class="table-label">Table 2</span>
-            </button>
-            <button class="table-btn" onclick="selectTable('T3')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">3</span>
-                <span class="table-label">Table 3</span>
-            </button>
-            <button class="table-btn" onclick="selectTable('T4')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">4</span>
-                <span class="table-label">Table 4</span>
-            </button>
-            <button class="table-btn" onclick="selectTable('T5')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">5</span>
-                <span class="table-label">Table 5</span>
-            </button>
-            <button class="table-btn" onclick="selectTable('T6')">
-                <span class="table-icon">🪑</span>
-                <span class="table-num">6</span>
-                <span class="table-label">Table 6</span>
-            </button>
-        </div>
-
-        <p style="font-size:0.78rem;color:#8b5a2b;">
-            After selecting your table, you'll be asked to login or create an account.
-        </p>
-    </div>
-</div>
-
-<style>
-    .table-btn {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 16px 8px;
-        background: var(--card);
-        border: 2px solid rgba(107,63,31,0.15);
-        border-radius: 12px;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-family: 'Lato', sans-serif;
-        gap: 4px;
-    }
-    .table-btn:hover {
-        background: var(--brown-btn);
-        border-color: var(--brown-btn);
-        transform: translateY(-3px);
-        box-shadow: 0 6px 20px rgba(107,63,31,0.3);
-    }
-    .table-btn:hover .table-icon,
-    .table-btn:hover .table-num,
-    .table-btn:hover .table-label {
-        color: white !important;
-    }
-    .table-icon { font-size: 1.4rem; }
-    .table-num {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--brown);
-        line-height: 1;
-    }
-    .table-label {
-        font-size: 0.7rem;
-        color: var(--text-mid);
-        font-weight: 700;
-        letter-spacing: 0.5px;
-    }
-</style>
-
-<script>
-    function selectTable(tableId) {
-        // Save selected table
-        sessionStorage.setItem('scannedTable', tableId);
-
-        // Check if already logged in
-        fetch('/api/me').then(r => r.json()).then(user => {
-            if (user.loggedIn && user.role === 'customer') {
-                // Already logged in — go straight to customer page
-                location.href = `customer.html?table=${tableId}`;
-            } else {
-                // Not logged in — go to login with table pre-selected
-                location.href = `login.html?table=${tableId}`;
-            }
-        });
-    }
+<header class="bar" id="bar"></header>
+<div><h1>Where are you sitting?</h1><p class="muted">Tap your table. The number is on the little sign.</p></div>
+<div id="room"></div>
+<div class="go"><button class="btn" id="go" disabled>Pick a table</button></div>
+<script type="module">
+import { $, api, logo, scannedTable, store } from './js/ui.js';
+import { roomView } from './js/roomview.js';
+$('#bar').innerHTML = logo(); let table = scannedTable(), going = false;
+const open = async () => { if (going || !table) return; going = true; store.set('scannedTable', table); const me = await api('/api/me'); location.href = (me.loggedIn && me.role === 'customer' ? 'customer.html' : 'login.html') + '?table=' + table; };
+if (new URLSearchParams(location.search).get('table') && table) open();           // came from a table's own QR code
+const view = await roomView($('#room'), { onPick(id) { table = id; view.select(id); view.serve(id); $('#go').disabled = false; $('#go').textContent = 'Order at Table ' + id.slice(1); } });
+if (table) { view.select(table); $('#go').disabled = false; $('#go').textContent = 'Order at Table ' + table.slice(1); }
+$('#go').onclick = open;
 </script>
 </body>
 </html>

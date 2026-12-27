@@ -1,351 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — Smart Café</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/food/bear.webp">
+<link rel="stylesheet" href="theme.css">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<title>Admin portal: CafeQSwift</title>
+<style>
+body { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--milk); padding: 20px 16px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 8px; box-shadow: 1px 0 0 var(--line); overflow: hidden; z-index: 10; } .side .logo { margin: 0 0 18px 6px; } .side button { border: 0; background: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; font-weight: 700; color: var(--soft); min-height: 48px; } .side button:hover { background: var(--cream); } .side button[aria-current=true] { background: var(--vanilla); color: var(--cocoa); } .side .peek { margin: auto auto -46px; width: 170px; }
+main { padding: 26px clamp(14px, 2.4vw, 34px) 60px; min-width: 0; } main > section > h2:first-child { font-size: 2.2rem; margin-bottom: 20px; }
+.dash { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 20px; } .floor { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-height: 560px; } .floor .t { padding: 22px 24px 0; display: flex; justify-content: space-between; align-items: end; gap: 12px; } #room { min-height: 420px; } .floor .key { padding: 0 24px 20px; }
+.money { font: 400 clamp(2.2rem, 4vw, 3.1rem)/1 'Titan One'; color: var(--cocoa); margin: 10px 0 4px; } #chart { width: 100%; height: 190px; display: block; margin-top: 12px; touch-action: pan-y; } .best { display: grid; gap: 14px; margin-top: 14px; } .best div { display: grid; grid-template-columns: 48px 1fr auto; column-gap: 12px; align-items: center; } .best img { width: 48px; height: 48px; object-fit: contain; grid-row: span 2; } .best i { grid-column: 2/-1; height: 9px; border-radius: 9px; background: var(--vanilla); overflow: hidden; } .best i::before { content: ''; display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 9px; background: var(--caramel); animation: grow 1s cubic-bezier(.3, 1, .4, 1); } @keyframes grow { from { width: 0; } }
+.stream { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 14px; scroll-snap-type: x proximity; } .tick { flex: none; width: 236px; background: var(--milk); border-radius: 24px; padding: 16px; box-shadow: var(--lift); scroll-snap-align: start; } .tick p { margin: 6px 0 12px; min-height: 3em; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 26px; overflow: hidden; background: var(--cocoa); color: var(--cream); } .facts div { padding: 20px 22px; } .facts b { display: block; font: 400 1.9rem/1.1 'Titan One'; color: var(--pink); }
+.low { background: var(--pink); border-radius: 28px; padding: 18px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; } .low > img { width: 92px; margin: -30px 0 -18px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px; } .st { display: grid; grid-template-columns: 78px 1fr; gap: 4px 14px; align-items: center; padding: 16px; } .st > img { width: 78px; height: 78px; object-fit: contain; grid-row: span 2; } .st form { grid-column: 1/-1; display: flex; gap: 10px; margin-top: 8px; } .st input { min-height: 40px; padding: 6px 12px; } .st.lo { box-shadow: 0 0 0 4px var(--pink), var(--lift); }
+.cam { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; align-items: start; } .coup { display: grid; grid-template-columns: 116px 1fr auto; align-items: center; background: var(--milk); border-radius: 24px; box-shadow: var(--lift); overflow: hidden; } .coup > b { background: var(--caramel); align-self: stretch; display: grid; place-items: center; text-align: center; font: 400 1.35rem/1 'Titan One'; padding: 22px 8px; border-right: 3px dashed var(--milk); } .coup > div { padding: 14px 18px; } .coup > .btn { margin-right: 18px; } .coup.off { opacity: .62; } .coup.off > b { background: var(--line); }
+@media (max-width: 1120px) { .dash, .cam { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { body { display: block; } .side { height: auto; flex-direction: row; overflow-x: auto; padding: 10px 14px; align-items: center; } .side .logo { margin: 0 6px 0 0; font-size: 0; gap: 0; } .side .peek, .side .sp { display: none; } .side button { flex: none; padding: 10px 14px; } .floor { min-height: 0; } #room { height: 88vw; min-height: 0; } .facts b { font-size: 1.4rem; } .facts div { padding: 16px 12px; font-size: .85rem; } .coup { grid-template-columns: 92px 1fr; } .coup > .btn { grid-column: 2; margin: 0 0 14px 18px; justify-self: start; } }
+</style>
 </head>
 <body>
+<nav class="side" id="side" aria-label="Admin"></nav>
+<main>
+  <section id="v-dash"><div class="dash">
+    <div class="card floor"><div class="t"><div><h2>The floor right now</h2><p class="muted" id="occ"></p></div></div><div id="room"></div><div class="key"><span style="--c:#8fb08c">Available</span><span style="--c:#e39a4c">Occupied</span><span style="--c:#7fb3c8">Served</span><span style="--c:#ee8fa3">Waiting to pay</span></div></div>
+    <div class="stack" style="align-content:start"><div class="card"><h3>Today's revenue</h3><p class="money num" id="rev">Rs. 0</p><p id="cmp" class="small strong"></p><svg id="chart" role="img" aria-label="Revenue by hour today"></svg></div><div class="card"><h3>Best sellers</h3><div class="best" id="best"></div></div></div>
+    <div style="grid-column:1/-1" class="stack"><div class="facts"><div><b class="num" id="f-orders">0</b>paid orders, all time</div><div><b class="num" id="f-points">0</b>points given to <span id="f-members">0 members</span></div><div><b class="num" id="f-camp">0</b>coupons running</div></div><h2 style="margin-top:12px">Latest orders</h2><div class="stream" id="stream" tabindex="0" aria-label="Latest orders"></div></div>
+  </div></section>
 
-<nav class="navbar">
-  <a class="logo" href="index.html">☕ CAFÉ</a>
-  <ul class="nav-links">
-    <li><span style="color:#5c3a1e;font-weight:700;font-size:0.85rem;">Admin Panel</span></li>
-    <li><a href="#" id="logout-btn" class="btn-nav outline">Logout</a></li>
-  </ul>
-</nav>
+  <section id="v-camp" hidden><h2>Coupons</h2><div class="cam"><form class="card stack" id="c-form"><h3>New coupon</h3><label class="field"><span>Name</span><input id="c-name" placeholder="Weekend special" required></label><label class="field"><span>Code</span><input id="c-code" placeholder="WEEKEND15" style="text-transform:uppercase" required></label><div class="grid2"><label class="field"><span>Discount</span><input type="number" id="c-value" min="1" step="any" placeholder="15" required></label><label class="field"><span>Type</span><select id="c-type"><option value="percentage">Percent off</option><option value="fixed">Rupees off</option></select></label><label class="field"><span>Starts</span><input type="date" id="c-start" required></label><label class="field"><span>Ends</span><input type="date" id="c-end" required></label></div><p class="note bad" id="c-err" role="alert"></p><button class="btn">Publish coupon</button></form><div class="stack" id="c-list"></div></div></section>
 
-<div class="dash-layout">
-  <aside class="sidebar">
-    <div class="user-info">
-      <div class="avatar">A</div>
-      <div class="name">Admin</div>
-      <div class="role">Manager</div>
-    </div>
-    <nav>
-      <a href="#" class="active" onclick="showSection('analytics')"><span class="icon">📊</span> Analytics</a>
-      <a href="#" onclick="showSection('campaigns')"><span class="icon">🎟️</span> Campaigns</a>
-      <a href="#" onclick="showSection('inventory')"><span class="icon">⚠️</span> Inventory</a>
-      <a href="#" onclick="showSection('menu')"><span class="icon">🍽️</span> Menu</a>
-    </nav>
-  </aside>
+  <section id="v-stock" hidden><h2>Stock</h2><div id="low"></div><div class="shelf" id="stock"></div></section>
 
-  <main class="main-content">
-
-    <!-- ── ANALYTICS (UC-10) ── -->
-    <div id="section-analytics">
-      <h2 class="section-title">Sales & Rewards Analytics</h2>
-      <div class="stat-grid" id="stats-grid">
-        <div class="stat-card"><div class="stat-val" id="s-revenue">—</div><div class="stat-label">Total Revenue (Rs.)</div></div>
-        <div class="stat-card"><div class="stat-val" id="s-orders">—</div><div class="stat-label">Paid Orders</div></div>
-        <div class="stat-card"><div class="stat-val" id="s-top">—</div><div class="stat-label">Top Item</div></div>
-        <div class="stat-card"><div class="stat-val" id="s-members">—</div><div class="stat-label">Loyalty Members</div></div>
-        <div class="stat-card"><div class="stat-val" id="s-points">—</div><div class="stat-label">Points Issued</div></div>
-        <div class="stat-card"><div class="stat-val" id="s-campaigns">—</div><div class="stat-label">Active Campaigns</div></div>
-      </div>
-    </div>
-
-    <!-- ── CAMPAIGNS (UC-09) ── -->
-    <div id="section-campaigns" style="display:none;">
-      <h2 class="section-title">Discount & Coupon Campaigns</h2>
-      <div class="card" style="margin-bottom:24px;">
-        <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:16px;">Create New Campaign</h3>
-        <div class="dash-form">
-          <label>Campaign Name</label>
-          <input type="text" id="c-name" placeholder="e.g. Weekend Special">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div>
-              <label>Discount Type</label>
-              <select id="c-type">
-                <option value="percentage">Percentage (%)</option>
-                <option value="fixed">Fixed Amount (Rs.)</option>
-              </select>
-            </div>
-            <div>
-              <label>Discount Value</label>
-              <input type="number" id="c-value" placeholder="e.g. 15">
-            </div>
-          </div>
-          <label>Coupon Code</label>
-          <input type="text" id="c-code" placeholder="e.g. SAVE15" style="text-transform:uppercase;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div>
-              <label>Start Date</label>
-              <input type="date" id="c-start">
-            </div>
-            <div>
-              <label>End Date</label>
-              <input type="date" id="c-end">
-            </div>
-          </div>
-        </div>
-        <button class="btn-sm" onclick="createCampaign()">🚀 Publish Campaign</button>
-        <div id="campaign-result" style="margin-top:12px;font-size:0.9rem;"></div>
-      </div>
-
-      <h3 class="section-title" style="font-size:1.2rem;">Active Campaigns</h3>
-      <div style="overflow-x:auto;">
-        <table class="data-table" id="campaigns-table">
-          <thead><tr><th>Name</th><th>Code</th><th>Discount</th><th>Valid Until</th><th>Status</th><th>Used By</th></tr></thead>
-          <tbody id="campaigns-body"><tr><td colspan="6" style="text-align:center;">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ── INVENTORY (UC-11) ── -->
-    <div id="section-inventory" style="display:none;">
-      <h2 class="section-title">Inventory & Low-Stock Alerts</h2>
-      <div id="low-stock-banner"></div>
-      <button class="btn-sm" onclick="loadInventory()" style="margin-bottom:16px;">🔄 Refresh</button>
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead><tr><th>Item</th><th>Stock</th><th>Threshold</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="inventory-body"><tr><td colspan="5" style="text-align:center;">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ── MENU (UC-12) ── -->
-    <div id="section-menu" style="display:none;">
-      <h2 class="section-title">Manage Menu</h2>
-      <div class="card" style="margin-bottom:24px;">
-        <h3 style="font-family:'Playfair Display',serif;color:#6b3f1f;margin-bottom:16px;">Add New Item</h3>
-        <div class="dash-form">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div><label>Name</label><input type="text" id="m-name" placeholder="Item name"></div>
-            <div><label>Price (Rs.)</label><input type="number" id="m-price" placeholder="e.g. 350"></div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div>
-              <label>Category</label>
-              <select id="m-category">
-                <option value="Beverages">Beverages</option>
-                <option value="Food">Food</option>
-                <option value="Desserts">Desserts</option>
-              </select>
-            </div>
-            <div><label>Initial Stock</label><input type="number" id="m-stock" placeholder="e.g. 20"></div>
-          </div>
-          <label>Allergens (comma-separated)</label>
-          <input type="text" id="m-allergens" placeholder="e.g. gluten, dairy">
-        </div>
-        <button class="btn-sm" onclick="addMenuItem()">+ Add Item</button>
-        <div id="menu-add-result" style="margin-top:10px;font-size:0.9rem;"></div>
-      </div>
-
-      <h3 class="section-title" style="font-size:1.2rem;">Current Menu</h3>
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Stock</th><th>Available</th><th>Actions</th></tr></thead>
-          <tbody id="menu-body"><tr><td colspan="7" style="text-align:center;">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-  </main>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  fetch('/api/me').then(r=>r.json()).then(user => {
-    if (!user.loggedIn || user.role !== 'admin') { location.href = 'login.html'; return; }
-    loadAnalytics();
-  });
-
-  document.getElementById('logout-btn').addEventListener('click', async e => {
-    e.preventDefault();
-    await fetch('/api/logout', { method: 'POST' });
-    location.href = 'login.html';
-  });
-
-  function showSection(name) {
-    ['analytics','campaigns','inventory','menu'].forEach(s => {
-      document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
-    });
-    document.querySelectorAll('.sidebar nav a').forEach((a, i) => {
-      a.classList.toggle('active', ['analytics','campaigns','inventory','menu'][i] === name);
-    });
-    if (name === 'analytics') loadAnalytics();
-    if (name === 'campaigns') { loadCampaigns(); setTodayDates(); }
-    if (name === 'inventory') loadInventory();
-    if (name === 'menu') loadMenu();
-  }
-
-  function toast(msg, isErr=false) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.className = 'toast show' + (isErr ? ' error' : '');
-    setTimeout(() => t.className = 'toast', 3000);
-  }
-
-  // ── UC-10: Analytics ──────────────────────────────────────
-  async function loadAnalytics() {
-    const res  = await fetch('/api/admin/analytics');
-    const data = await res.json();
-    if (!data.success) return;
-    document.getElementById('s-revenue').textContent   = data.totalRevenue;
-    document.getElementById('s-orders').textContent    = data.totalOrders;
-    document.getElementById('s-top').textContent       = data.topSellingItem;
-    document.getElementById('s-members').textContent   = data.activeLoyaltyMembers;
-    document.getElementById('s-points').textContent    = data.totalPointsIssued;
-    document.getElementById('s-campaigns').textContent = data.activeCampaigns;
-  }
-
-  // ── UC-09: Campaigns ──────────────────────────────────────
-  function setTodayDates() {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('c-start').value = today;
-    const end = new Date(); end.setMonth(end.getMonth() + 1);
-    document.getElementById('c-end').value = end.toISOString().split('T')[0];
-  }
-
-  async function createCampaign() {
-    const body = {
-      name:          document.getElementById('c-name').value.trim(),
-      discountType:  document.getElementById('c-type').value,
-      discountValue: parseFloat(document.getElementById('c-value').value),
-      couponCode:    document.getElementById('c-code').value.trim().toUpperCase(),
-      startDate:     document.getElementById('c-start').value,
-      endDate:       document.getElementById('c-end').value,
-    };
-    const res  = await fetch('/api/admin/campaigns', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    const el = document.getElementById('campaign-result');
-    if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
-    el.innerHTML = `<span style="color:#155724;">✓ Campaign "${data.campaign.name}" published!</span>`;
-    loadCampaigns();
-  }
-
-  async function loadCampaigns() {
-    const res  = await fetch('/api/admin/campaigns');
-    const data = await res.json();
-    const body = document.getElementById('campaigns-body');
-    if (!data.campaigns.length) {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center;">No campaigns yet.</td></tr>'; return;
-    }
-    body.innerHTML = data.campaigns.map(c => `
-      <tr>
-        <td><strong>${c.name}</strong></td>
-        <td><code style="background:rgba(107,63,31,0.1);padding:2px 6px;border-radius:4px;">${c.couponCode}</code></td>
-        <td>${c.discountValue}${c.discountType === 'percentage' ? '%' : ' Rs.'}</td>
-        <td>${c.endDate}</td>
-        <td><span class="badge ${c.status === 'Active' ? 'badge-green' : 'badge-gray'}">${c.status}</span></td>
-        <td>${c.usedBy.length}</td>
-      </tr>
-    `).join('');
-  }
-
-  // ── UC-11: Inventory ──────────────────────────────────────
-  async function loadInventory() {
-    const res  = await fetch('/api/admin/inventory');
-    const data = await res.json();
-    const body = document.getElementById('inventory-body');
-    const banner = document.getElementById('low-stock-banner');
-
-    if (data.alerts.length > 0) {
-      banner.innerHTML = `
-        <div style="background:#f8d7da;border:1px solid #f5c6cb;border-radius:8px;padding:14px;margin-bottom:16px;color:#721c24;">
-          <strong>⚠ Low Stock Alerts:</strong>
-          ${data.alerts.map(a => `<span style="margin-left:8px;background:#f5c6cb;padding:2px 8px;border-radius:10px;font-size:0.82rem;">${a.name}: ${a.stock} left</span>`).join('')}
-        </div>`;
-    } else {
-      banner.innerHTML = '<div style="background:#d4edda;border-radius:8px;padding:12px;margin-bottom:16px;color:#155724;font-size:0.9rem;">✓ All items sufficiently stocked.</div>';
-    }
-
-    body.innerHTML = data.inventory.map(inv => `
-      <tr>
-        <td><strong>${inv.name}</strong></td>
-        <td>${inv.stock}</td>
-        <td>${inv.threshold}</td>
-        <td><span class="badge ${inv.stock <= inv.threshold ? 'badge-red' : 'badge-green'}">${inv.stock <= inv.threshold ? 'LOW' : 'OK'}</span></td>
-        <td>
-          <input type="number" id="restock-${inv.itemId}" value="${inv.stock}" min="0"
-            style="width:70px;padding:4px 8px;border:1px solid rgba(107,63,31,0.3);border-radius:4px;font-size:0.85rem;">
-          <button class="btn-sm" style="margin-left:6px;" onclick="restock('${inv.itemId}')">Restock</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  async function restock(itemId) {
-    const qty = parseInt(document.getElementById('restock-' + itemId).value);
-    const res  = await fetch(`/api/admin/inventory/${itemId}/restock`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stock: qty })
-    });
-    const data = await res.json();
-    toast(data.success ? `Stock updated to ${qty}` : data.message, !data.success);
-    loadInventory();
-  }
-
-  // ── UC-12: Menu ───────────────────────────────────────────
-  async function loadMenu() {
-    const res  = await fetch('/api/admin/menu');
-    const data = await res.json();
-    const body = document.getElementById('menu-body');
-    body.innerHTML = data.items.map(m => `
-      <tr>
-        <td>${m.id}</td>
-        <td><strong>${m.name}</strong></td>
-        <td>Rs. ${m.price}</td>
-        <td>${m.category}</td>
-        <td>${m.stock}</td>
-        <td><span class="badge ${m.available ? 'badge-green' : 'badge-red'}">${m.available ? 'Yes' : 'No'}</span></td>
-        <td>
-          ${m.available
-            ? `<button class="btn-sm danger" onclick="deactivateItem('${m.id}')">Deactivate</button>`
-            : `<button class="btn-sm" onclick="activateItem('${m.id}')">Activate</button>`}
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  async function addMenuItem() {
-    const allergens = document.getElementById('m-allergens').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const body = {
-      name:         document.getElementById('m-name').value.trim(),
-      price:        parseFloat(document.getElementById('m-price').value),
-      category:     document.getElementById('m-category').value,
-      initialStock: parseInt(document.getElementById('m-stock').value) || 0,
-      allergens,
-    };
-    const res  = await fetch('/api/admin/menu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    const el = document.getElementById('menu-add-result');
-    if (!data.success) { el.innerHTML = `<span style="color:#8b0000;">✗ ${data.message}</span>`; return; }
-    el.innerHTML = `<span style="color:#155724;">✓ ${data.item.name} added (ID: ${data.item.id})</span>`;
-    loadMenu();
-  }
-
-  async function deactivateItem(itemId) {
-    if (!confirm('Deactivate this item?')) return;
-    const res  = await fetch(`/api/admin/menu/${itemId}`, { method: 'DELETE' });
-    const data = await res.json();
-    toast(data.success ? data.message : data.message, !data.success);
-    loadMenu();
-  }
-
-  async function activateItem(itemId) {
-    const res  = await fetch(`/api/admin/menu/${itemId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ available: true })
-    });
-    const data = await res.json();
-    toast(data.success ? 'Item activated!' : data.message, !data.success);
-    loadMenu();
-  }
-</script>
+  <section id="v-menu" hidden><h2>Menu</h2><form class="card" id="m-form" style="margin-bottom:22px"><h3 style="margin-bottom:14px">Add an item</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px;align-items:end"><label class="field"><span>Name</span><input id="m-name" placeholder="Iced latte" required></label><label class="field"><span>Price in rupees</span><input type="number" id="m-price" min="1" step="any" placeholder="520" required></label><label class="field"><span>Category</span><select id="m-cat"><option>Beverages</option><option>Food</option><option>Desserts</option></select></label><label class="field"><span>Stock</span><input type="number" id="m-stock" min="0" placeholder="20"></label><label class="field"><span>Allergens</span><input id="m-all" placeholder="dairy, gluten"></label><button class="btn">Add item</button></div><p class="note" id="m-note" role="status" style="margin-top:8px"></p></form><div class="card scroll" style="padding:12px"><table><thead><tr><th></th><th>Item</th><th>Category</th><th>Price</th><th>Stock</th><th>On the menu</th></tr></thead><tbody id="m-body"></tbody></table></div></section>
+</main>
+<script type="module" src="js/admin.js"></script>
 </body>
 </html>

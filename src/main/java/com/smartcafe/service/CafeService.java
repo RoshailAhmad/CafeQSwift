@@ -625,6 +625,59 @@ public class CafeService {
     }
 
     // ════════════════════════════════════════════════════════════
+    // Admin dashboard: today's sales, best sellers, live floor, recent orders
+    // ════════════════════════════════════════════════════════════
+
+    public Map<String, Object> getAdminOverview() {
+        LocalDate today = LocalDate.now();
+        List<Order> orders = orderRepo.findAll();
+
+        double revenueToday = 0;
+        double revenueYesterday = 0;
+        double[] revenueByHour = new double[24];
+        Map<String, Integer> sold = new HashMap<>();
+
+        for (Order o : orders) {
+            if (!o.isPaid() || o.getCreatedAt() == null) continue;
+            LocalDate day = o.getCreatedAt().toLocalDate();
+            if (day.equals(today)) {
+                revenueToday += o.getTotal();
+                revenueByHour[o.getCreatedAt().getHour()] += o.getTotal();
+            } else if (day.equals(today.minusDays(1))) {
+                revenueYesterday += o.getTotal();
+            }
+            orderItemRepo.findByOrderId(o.getId())
+                    .forEach(i -> sold.merge(i.getName(), i.getQty(), Integer::sum));
+        }
+
+        List<Map<String, Object>> topItems = sold.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(4)
+                .map(e -> Map.<String, Object>of("name", e.getKey(), "sold", e.getValue()))
+                .toList();
+
+        List<Order> recent = orders.stream()
+                .filter(o -> o.getCreatedAt() != null)
+                .sorted(Comparator.comparing(Order::getCreatedAt).reversed())
+                .limit(10)
+                .toList();
+        recent.forEach(o -> o.setItems(orderItemRepo.findByOrderId(o.getId())));
+
+        List<Double> hours = new ArrayList<>();
+        for (double h : revenueByHour) hours.add(h);
+
+        Map<String, Object> res = new HashMap<>();
+        res.put("success", true);
+        res.put("revenueToday", revenueToday);
+        res.put("revenueYesterday", revenueYesterday);
+        res.put("revenueByHour", hours);
+        res.put("topItems", topItems);
+        res.put("tables", getAllTableStatuses().get("tables"));
+        res.put("recentOrders", recent);
+        return res;
+    }
+
+    // ════════════════════════════════════════════════════════════
     // UC-12  Manage Menu & Inventory (Admin)
     // FIX: allergens now accepted as String OR List
     // ════════════════════════════════════════════════════════════

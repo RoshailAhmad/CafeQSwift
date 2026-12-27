@@ -98,6 +98,10 @@ public class CafeController implements HttpHandler {
             result = getSpecialRequests(session);
         } else if (is(method, "POST") && match(path, "/api/staff/orders/{orderId}/stage")) {
             result = updateOrderStage(segment(path, 3), body, session);
+        } else if (is(method, "POST") && match(path, "/api/staff/orders/{orderId}/request")) {
+            result = updateSpecialRequest(segment(path, 3), body, session);
+        } else if (is(method, "GET") && path.equals("/api/admin/overview")) {
+            result = getOverview(session);
         } else if (is(method, "GET") && path.equals("/api/admin/analytics")) {
             result = getAnalytics(session);
         } else if (is(method, "GET") && path.equals("/api/admin/campaigns")) {
@@ -227,6 +231,16 @@ public class CafeController implements HttpHandler {
     private Map<String, Object> updateOrderStage(String orderId, Map<String, Object> body, Session session) {
         if (!hasRole(session, "staff")) return forbidden();
         return cafeService.updateOrderStage(orderId.toUpperCase(), str(body.get("status")));
+    }
+
+    private Map<String, Object> updateSpecialRequest(String orderId, Map<String, Object> body, Session session) {
+        if (!hasRole(session, "staff")) return forbidden();
+        return cafeService.fulfillSpecialRequest(orderId.toUpperCase(), str(body.get("status")));
+    }
+
+    private Map<String, Object> getOverview(Session session) {
+        if (!hasRole(session, "admin")) return forbidden();
+        return cafeService.getAdminOverview();
     }
 
     private Map<String, Object> getAnalytics(Session session) {
@@ -406,6 +420,8 @@ public class CafeController implements HttpHandler {
         if (name.endsWith(".png")) return "image/png";
         if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
         if (name.endsWith(".webp")) return "image/webp";
+        if (name.endsWith(".svg")) return "image/svg+xml";
+        if (name.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";
     }
 
